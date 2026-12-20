@@ -1,0 +1,194 @@
+// Pure learning logic: no DOM and no storage, so it can be tested directly.
+import { createEmptyCard, fsrs, type Card as Memory, type Grade } from 'ts-fsrs'
+import type { Card, Topic } from './content.ts'
+
+export type StoredMemory = Omit<Memory, 'due' | 'last_review'> & { due: string; last_review?: string }
+export interface Day { n: number; ok: number; fresh: number; done: boolean }
+export interface State {
+  v: 1
+  memory: Record<string, StoredMemory>
+  days: Record<string, Day>
+  topics: Partial<Record<Topic, { n: number; ok: number }>>
+  settings: { newPerDay: number; audio: boolean; imported: { count: number; through: string } | null }
+}
+
+export const SESSION_SIZE = 15
+/** Answers that count as a practice day even if the session is left early. */
+export const ACTIVE_DAY = 10
+export const AGAIN = 1, HARD = 2, GOOD = 3, EASY = 4
+
+// Short-term steps are off: the session itself repeats missed cards until they are right.
+const scheduler = fsrs({ enable_fuzz: true, enable_short_term: false, maximum_interval: 365 })
+
+export const newState = (): State => ({
+  v: 1, memory: {}, days: {}, topics: {},
+  settings: { newPerDay: 15, audio: true, imported: null },
+})
+
+// ---------- dates (local calendar days)
+export const dayKey = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const addDays = (d: Date, n: number): Date =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12)
+
+// ---------- streak
+const active = (day?: Day) => !!day && (day.done || day.n >= ACTIVE_DAY)
+
+export function streak(s: State, now: Date): { count: number; today: boolean } {
+  const today = active(s.days[dayKey(now)])
+  let d = today ? now : addDays(now, -1)
+  let count = 0
+  while (active(s.days[dayKey(d)])) { count++; d = addDays(d, -1) }
+  // An imported streak carries on if practice here reaches back to its last day.
+  const imp = s.settings.imported
+  if (imp) {
+    const reached = dayKey(d)
+    if (reached <= imp.through) {
+      const firstHere = addDays(d, 1)
+      const overlap = Math.round((+addDays(new Date(imp.through + 'T12:00'), 1) - +firstHere) / 864e5)
+      count += Math.max(0, imp.count - Math.max(0, overlap))
+    }
+  }
+  return { count, today }
+}
+
+// ---------- choosing cards
+export const isDue = (m: StoredMemory, now: Date) => dayKey(new Date(m.due)) <= dayKey(now)
+
+export function dueCards(s: State, cards: Card[], now: Date): Card[] {
+  return cards
+    .filter(c => s.memory[c.id] && isDue(s.memory[c.id], now))
+    .sort((a, b) => s.memory[a.id].due.localeCompare(s.memory[b.id].due))
+}
+
+export const topicScore = (s: State, t: Topic): number => {
+  const r = s.topics[t]
+  return ((r?.ok ?? 0) + 1) / ((r?.n ?? 0) + 2)
+}
+
+/** New cards, favouring topics with more mistakes while still covering every topic. */
+export function freshCards(s: State, cards: Card[], count: number): Card[] {
+  const pool = new Map<Topic, Card[]>()
+  const seen = new Map<Topic, number>()
+  for (const c of cards) {
+    if (s.memory[c.id]) seen.set(c.topic, (seen.get(c.topic) ?? 0) + 1)
+    else pool.set(c.topic, [...(pool.get(c.topic) ?? []), c])
+  }
+  const out: Card[] = []
+  const used = (c: Card) => out.filter(o => o.kind === c.kind).length
+  while (out.length < count && pool.size) {
+    let best: Topic | null = null, bestCost = Infinity
+    for (const t of pool.keys()) {
+      const cost = ((seen.get(t) ?? 0) + 1) * topicScore(s, t) ** 2
+      if (cost < bestCost) { best = t; bestCost = cost }
+    }
+    const list = pool.get(best!)!
+    // Within the topic, take the exercise type used least so far, to keep a session varied.
+    const pickedCard = list.reduce((a, b) => (used(b) < used(a) ? b : a))
+    list.splice(list.indexOf(pickedCard), 1)
+    out.push(pickedCard)
+    seen.set(best!, (seen.get(best!) ?? 0) + 1)
+    if (!list.length) pool.delete(best!)
+  }
+  return out
+}
+
+export function plannedSession(s: State, cards: Card[], now: Date): Card[] {
+  const due = dueCards(s, cards, now).slice(0, SESSION_SIZE)
+  const allowance = Math.max(0, s.settings.newPerDay - (s.days[dayKey(now)]?.fresh ?? 0))
+  return [...due, ...freshCards(s, cards, Math.min(SESSION_SIZE - due.length, allowance))]
+}
+
+/** Extra practice is never blocked: new cards first, then whatever is due soonest. */
+export function extraSession(s: State, cards: Card[], now: Date): Card[] {
+  const fresh = freshCards(s, cards, SESSION_SIZE)
+  const chosen = new Set(fresh.map(c => c.id))
+  const today = dayKey(now)
+  const ahead = cards
+    .filter(c => s.memory[c.id] && !chosen.has(c.id))
+    .sort((a, b) => {
+      const ma = s.memory[a.id], mb = s.memory[b.id]
+      const ta = +(dayKey(new Date(ma.last_review ?? 0)) === today), tb = +(dayKey(new Date(mb.last_review ?? 0)) === today)
+      return ta - tb || ma.due.localeCompare(mb.due)
+    })
+  return [...fresh, ...ahead].slice(0, SESSION_SIZE)
+}
+
+/** Tapping cards first, typing cards last, so the phone keyboard opens only once. */
+export const arrange = (cards: Card[]): Card[] =>
+  [...cards.filter(c => c.kind !== 'type'), ...cards.filter(c => c.kind === 'type')]
+
+// ---------- checking answers
+export function gap(de: string): { before: string; answers: string[]; after: string } {
+  const m = /^(.*?)\{(.+?)\}(.*)$/.exec(de)
+  if (!m) throw new Error(`No gap in: ${de}`)
+  return { before: m[1], answers: m[2].split('|'), after: m[3] }
+}
+
+const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/ß/g, 'ss')
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
+  .replace(/[.,!?;:]+$/, '').replace(/\s+/g, ' ').trim()
+
+export const checkTyped = (input: string, answers: string[]) => answers.some(a => norm(a) === norm(input))
+export const checkOrder = (picked: string[], right: string[], alt: string[] = []) =>
+  [right.join(' '), ...alt].includes(picked.join(' '))
+
+export function fullSentence(c: Card): string {
+  if (c.kind === 'say') return c.de
+  if (c.kind === 'order') return `${c.given} ${c.chunks.join(' ')}${c.end}`
+  const g = gap(c.de)
+  return g.before + g.answers[0] + g.after
+}
+
+/** Speed shows familiarity: fast typing means easy, long hesitation means hard. */
+export function autoGrade(c: Card, ok: boolean, ms: number): Grade {
+  if (!ok) return AGAIN
+  if (ms > 30_000) return HARD
+  return c.kind === 'type' && ms < 6_000 ? EASY : GOOD
+}
+
+// ---------- recording
+/** Records the first answer to a card in a session. In-session repeats are not recorded. */
+export function record(s: State, c: Card, grade: Grade, now: Date): void {
+  const old = s.memory[c.id]
+  const next = scheduler.next(old ?? createEmptyCard(now), now, grade).card
+  s.memory[c.id] = JSON.parse(JSON.stringify(next)) as StoredMemory
+  const ok = grade === AGAIN ? 0 : 1
+  const day = (s.days[dayKey(now)] ??= { n: 0, ok: 0, fresh: 0, done: false })
+  day.n++; day.ok += ok
+  if (!old) day.fresh++
+  const t = (s.topics[c.topic] ??= { n: 0, ok: 0 })
+  t.n++; t.ok += ok
+}
+
+export function finishSession(s: State, now: Date): void {
+  (s.days[dayKey(now)] ??= { n: 0, ok: 0, fresh: 0, done: false }).done = true
+}
+
+// ---------- backups
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
+const int = (x: unknown, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(x)) || 0))
+const isDay = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x)
+
+/** Rebuilds a state from untrusted JSON. Throws if it is not a Murmel backup. */
+export function parseState(json: string): State {
+  const raw: unknown = JSON.parse(json)
+  if (!isObj(raw) || raw.v !== 1 || !isObj(raw.memory) || !isObj(raw.days)) throw new Error('not a backup')
+  const s = newState()
+  for (const [id, m] of Object.entries(raw.memory)) {
+    if (isObj(m) && !Number.isNaN(Date.parse(String(m.due))) && Number.isFinite(m.stability)) s.memory[id] = m as unknown as StoredMemory
+  }
+  for (const [k, d] of Object.entries(raw.days)) {
+    if (isDay(k) && isObj(d)) s.days[k] = { n: int(d.n), ok: int(d.ok), fresh: int(d.fresh), done: d.done === true }
+  }
+  if (isObj(raw.topics)) for (const [k, t] of Object.entries(raw.topics)) {
+    if (isObj(t)) s.topics[k as Topic] = { n: int(t.n), ok: int(t.ok) }
+  }
+  if (isObj(raw.settings)) {
+    const { newPerDay, audio, imported } = raw.settings
+    s.settings.newPerDay = int(newPerDay, 50)
+    s.settings.audio = audio !== false
+    if (isObj(imported) && isDay(imported.through)) s.settings.imported = { count: int(imported.count, 20000), through: imported.through }
+  }
+  return s
+}
