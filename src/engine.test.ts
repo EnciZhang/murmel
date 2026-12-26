@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { CARDS } from './content.ts'
 import * as e from './engine.ts'
@@ -14,6 +15,7 @@ test('content: ids are unique and every card is well formed', () => {
     assert.ok(!/[{}|ß]|\s\s|\s[.,?]/.test(s), s)
     if (c.kind === 'pick') {
       const right = e.gap(c.de).answers[0]
+      assert.ok(c.wrong.length >= 2 && c.wrong.every(w => w.trim()), c.id)
       assert.equal(new Set([right, ...c.wrong]).size, c.wrong.length + 1, c.id)
     }
     if (c.kind === 'order') for (const a of c.alt ?? [])
@@ -75,7 +77,7 @@ test('sessions: respect the daily limit, and extra practice always exists', () =
   const s = e.newState()
   const first = e.plannedSession(s, CARDS, now)
   assert.equal(first.length, 15)
-  assert.equal(new Set(first.map(c => c.topic)).size, 10)
+  assert.ok(new Set(first.map(c => c.topic)).size >= 12)
   assert.ok(first.filter(c => c.kind === 'type').length <= 7)
   for (const c of first) e.record(s, c, e.GOOD, now)
   assert.equal(e.plannedSession(s, CARDS, now).length, 0)
@@ -101,4 +103,28 @@ test('backup: round trips, and rejects other files', () => {
   assert.deepEqual(e.parseState(JSON.stringify(s)), s)
   assert.throws(() => e.parseState('{"hello":1}'))
   assert.throws(() => e.parseState('nope'))
+})
+
+test('sampling: two learners get different first sessions', () => {
+  const ids = () => e.freshCards(e.newState(), CARDS, 15).map(c => c.id).join()
+  assert.notEqual(ids(), ids())
+})
+
+test('audio names are unique per sentence', () => {
+  const sentences = new Set(CARDS.map(e.fullSentence))
+  assert.equal(new Set([...sentences].map(e.audioName)).size, sentences.size)
+})
+
+test('every built-in sentence has a recording', () => {
+  const missing = CARDS.map(e.fullSentence).filter(s => !existsSync(`public/audio/${e.audioName(s)}.mp3`))
+  assert.deepEqual(missing, [], 'run node tools/voice/generate.mjs')
+})
+
+test('practising one topic stays inside it and is never empty', () => {
+  const s = e.newState(), cards = CARDS.filter(c => c.topic === 'passiv')
+  e.record(s, cards[0], e.AGAIN, e.addDays(now, -2))
+  const got = e.focusSession(s, cards, now)
+  assert.equal(got.length, 15)
+  assert.equal(got[0].id, cards[0].id)
+  assert.equal(new Set(got.map(c => c.id)).size, 15)
 })

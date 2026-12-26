@@ -1,30 +1,30 @@
-export type Mood = 'awake' | 'happy'
+const DEFS = `
+  <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b98a60"/><stop offset="1" stop-color="#7f5539"/></linearGradient>
+  <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ecd2ac"/><stop offset="1" stop-color="#cfa679"/></linearGradient>`
 
-/** The face alone, drawn on a 120 x 120 canvas. Also used for the app icon. */
-export function marmotFace(mood: Mood): string {
-  const eyes = {
-    awake: '<circle cx="43" cy="54" r="5"/><circle cx="77" cy="54" r="5"/><circle cx="44.8" cy="52.2" r="1.7" fill="#fff"/><circle cx="78.8" cy="52.2" r="1.7" fill="#fff"/>',
-    happy: '<path d="M37 56q6-8 12 0M71 56q6-8 12 0" fill="none" stroke="#2b1c17" stroke-width="3.5" stroke-linecap="round"/>',
-  }[mood]
-  return `
-  <circle cx="27" cy="27" r="11" fill="#8a5b40"/><circle cx="93" cy="27" r="11" fill="#8a5b40"/>
-  <circle cx="27" cy="28" r="5.5" fill="#d99a80"/><circle cx="93" cy="28" r="5.5" fill="#d99a80"/>
-  <path d="M60 14c27 0 42 18 42 43 0 28-19 41-42 41S18 85 18 57c0-25 15-43 42-43z" fill="#a8744f"/>
-  <path d="M60 14c9 0 15 2 21 5-5 9-12 14-21 14s-16-5-21-14c6-3 12-5 21-5z" fill="#8a5b40"/>
-  <ellipse cx="46" cy="74" rx="18" ry="15" fill="#f1dcc3"/><ellipse cx="74" cy="74" rx="18" ry="15" fill="#f1dcc3"/>
-  <rect x="53.5" y="77" width="6.5" height="11" rx="2" fill="#fff"/><rect x="60" y="77" width="6.5" height="11" rx="2" fill="#fff"/>
-  <path d="M60 70v6M60 76q-6 5-12 1M60 76q6 5 12 1" fill="none" stroke="#5a382a" stroke-width="2.5" stroke-linecap="round"/>
-  <ellipse cx="60" cy="66" rx="7.5" ry="5.5" fill="#2b1c17"/>
-  <circle cx="30" cy="69" r="6" fill="#f08a6b" opacity=".55"/><circle cx="90" cy="69" r="6" fill="#f08a6b" opacity=".55"/>
-  <g fill="#2b1c17">${eyes}</g>`
-}
+const eyes = (happy: boolean) => happy
+  ? '<path d="M35.5 33q3.5-4.2 7 0M57.5 33q3.5-4.2 7 0" fill="none" stroke="#2a1b15" stroke-width="2" stroke-linecap="round"/>'
+  : '<circle cx="39" cy="32" r="3"/><circle cx="61" cy="32" r="3"/><circle cx="40" cy="31" r="1" fill="#fff"/><circle cx="62" cy="31" r="1" fill="#fff"/>'
 
-/** Marmot peeking over a mountain ridge. */
-export const scene = (mood: Mood): string => `
-<svg class="scene" viewBox="0 0 360 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <circle class="sun" cx="284" cy="52" r="24"/>
-  <path class="far" d="M0 190V118l52-46 34 28 48-62 52 68 36-30 50 44 42-38 46 40v68z"/>
-  <svg x="112" y="44" width="136" height="136" viewBox="0 0 120 120">${marmotFace(mood)}</svg>
-  <path class="near" d="M0 190v-32c54-24 108-18 168-8s128 12 192-12v52z"/>
-  <g class="flower"><circle cx="64" cy="158" r="4"/><circle cx="71" cy="163" r="4"/><circle cx="62" cy="166" r="4"/><circle cx="302" cy="164" r="4"/><circle cx="309" cy="169" r="4"/><circle cx="300" cy="172" r="4"/></g>
-</svg>`
+const head = (happy: boolean) => `
+  <circle cx="28.5" cy="17" r="6.5" fill="#7f5539"/><circle cx="71.5" cy="17" r="6.5" fill="#7f5539"/>
+  <circle cx="29" cy="17.5" r="3.2" fill="#c4907a"/><circle cx="71" cy="17.5" r="3.2" fill="#c4907a"/>
+  <path d="M50 8c17 0 27 11 27 26 0 14-11 23-27 23S23 48 23 34C23 19 33 8 50 8z" fill="url(#fur)"/>
+  <path d="M50 8c7 0 13 2 17 5.5-3 6-9 10.5-17 10.5s-14-4.5-17-10.5C37 10 43 8 50 8z" fill="#6a4530" opacity=".75"/>
+  <path d="M50 35c9 0 16 4.5 16 11s-7 10-16 10-16-3.5-16-10 7-11 16-11z" fill="url(#belly)"/>
+  <rect x="46.8" y="47" width="3" height="5" rx="1" fill="#fff"/><rect x="50.2" y="47" width="3" height="5" rx="1" fill="#fff"/>
+  <path d="M50 42.5V46M50 46q-3.5 3-7 .6M50 46q3.5 3 7 .6" fill="none" stroke="#4d3022" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M45.5 38.5q4.5-3 9 0-1 4.5-4.5 4.5t-4.5-4.5z" fill="#2a1b15"/>
+  <g fill="#2a1b15">${eyes(happy)}</g>`
+
+/** The whole animal, standing upright the way marmots do on watch. 100 x 140 units. */
+export const marmot = (happy: boolean) => `<defs>${DEFS}</defs>
+  <path d="M78 112c14-2 20 8 15 16-4 6-16 6-22 2z" fill="#6a4530"/>
+  <path d="M50 44c21 0 34 26 34 54 0 26-13 38-34 38S16 124 16 98c0-28 13-54 34-54z" fill="url(#fur)"/>
+  <path d="M50 62c13 0 20 18 20 38s-7 32-20 32-20-12-20-32 7-38 20-38z" fill="url(#belly)"/>
+  <ellipse cx="35" cy="134" rx="12" ry="5" fill="#5b3a28"/><ellipse cx="65" cy="134" rx="12" ry="5" fill="#5b3a28"/>
+  <path d="M25 68c-6 12-4 22 10 25 5 1 7-5 3-8-5-3-6-8-5-15z" fill="#7f5539"/><path d="M75 68c6 12 4 22-10 25-5 1-7-5-3-8 5-3 6-8 5-15z" fill="#7f5539"/>
+  ${head(happy)}`
+
+/** Head only, for the app icon. */
+export const marmotHead = () => `<defs>${DEFS}</defs>${head(false)}`

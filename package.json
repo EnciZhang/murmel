@@ -11,7 +11,10 @@
     "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.0",
+    "fflate": "^0.8.4",
+    "fzstd": "^0.1.1",
+    "sql.js": "^1.17.0",
     "ts-fsrs": "^6.0.1"
   },
   "devDependencies": {

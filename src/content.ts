@@ -1,3 +1,7 @@
+import * as grammar from './content/grammar.ts'
+import * as life from './content/life.ts'
+import * as verbs from './content/verbs.ts'
+
 // German B1/B2 content, Swiss spelling (ss, never ß).
 // Card ids are permanent: learning progress is stored against them.
 // Gap syntax: "Text {answer|also accepted} text."
@@ -12,17 +16,28 @@ export const TOPICS = {
   passiv: 'Passiv',
   arbeit: 'Arbeit',
   alltag: 'Alltag in Zürich',
-  pruefung: 'Nomen-Verb-Verbindungen',
+  pruefung: 'Prüfung & Argumentieren',
+  relativ: 'Relativsätze',
+  zeiten: 'Zeiten & Partizipien',
+  wohnen: 'Wohnen & Behörden',
+  gesundheit: 'Gesundheit',
+  medien: 'Medien & Gesellschaft',
+  wortschatz: 'Wortschatz B2',
+  redewendung: 'Redewendungen',
 } as const
 
-export type Topic = keyof typeof TOPICS
+export type BuiltIn = keyof typeof TOPICS
+/** A built-in topic, or one of the learner's own decks. */
+export type Topic = BuiltIn | `deck:${string}`
 
 interface Base { id: string; topic: Topic; en: string; why: string }
 export interface TypeCard extends Base { kind: 'type'; de: string; hint?: string }
 export interface PickCard extends Base { kind: 'pick'; de: string; wrong: string[] }
 export interface OrderCard extends Base { kind: 'order'; given: string; chunks: string[]; end: string; alt?: string[] }
 export interface SayCard extends Base { kind: 'say'; de: string }
-export type Card = TypeCard | PickCard | OrderCard | SayCard
+/** A card from an imported deck: plain front and back, graded by the learner. */
+export interface FlipCard extends Base { kind: 'flip'; front: string; back: string; frontMedia: string[]; backMedia: string[] }
+export type Card = TypeCard | PickCard | OrderCard | SayCard | FlipCard
 
 const type = (id: string, topic: Topic, de: string, en: string, why: string, hint?: string): TypeCard =>
   ({ kind: 'type', id, topic, de, en, why, hint })
@@ -33,7 +48,7 @@ const order = (id: string, topic: Topic, given: string, chunks: string, end: str
 const say = (id: string, topic: Topic, en: string, de: string, why: string): SayCard =>
   ({ kind: 'say', id, topic, en, de, why })
 
-export const CARDS: Card[] = [
+const FIRST: Card[] = [
   // ---------- Fälle & Präpositionen
   type('kas01', 'kasus', 'Ich stelle das Velo in {den} Keller.', "I'm putting the bike in the cellar.", 'Movement towards a place (wohin?) takes the accusative: der Keller → in den Keller.', 'der Keller'),
   type('kas02', 'kasus', 'Das Velo steht {im|in dem} Keller.', 'The bike is in the cellar.', 'Location (wo?) takes the dative: in + dem = im.', 'in + der Keller'),
@@ -149,6 +164,36 @@ export const CARDS: Card[] = [
   pick('pru06', 'pruefung', 'Ich {bin} der Meinung, dass Homeoffice Vorteile hat.', ['habe', 'stehe', 'mache'], 'I am of the opinion that working from home has advantages.', 'der Meinung sein (genitive). Useful in the speaking and writing parts of the exam.'),
   type('pru07', 'pruefung', 'Der Film hat grossen Eindruck auf mich {gemacht}.', 'The film made a big impression on me.', 'Eindruck auf + accusative machen.', 'verb: make'),
   pick('pru08', 'pruefung', 'Viele Menschen {nehmen} an der Umfrage teil.', ['machen', 'haben', 'sind'], 'Many people are taking part in the survey.', 'teilnehmen an + dative. The prefix teil goes to the end.'),
-  pick('pru09', 'pruefung', 'Man sollte auch die Nachteile {berücksichtigen}.', ['beachten auf', 'rücksichten', 'betrachten an'], 'One should also take the disadvantages into account.', 'berücksichtigen + accusative, with no preposition.'),
+  pick('pru09', 'pruefung', 'Man sollte auch die Nachteile {berücksichtigen}.', ['rücksichten', 'berichtigen', 'beabsichtigen'], 'One should also take the disadvantages into account.', 'berücksichtigen + accusative, with no preposition.'),
   say('pru10', 'pruefung', 'On the one hand it is practical, on the other hand it is expensive.', 'Einerseits ist es praktisch, andererseits ist es teuer.', 'Each half is a main clause with the verb in second position.'),
 ]
+
+const BANK: [BuiltIn, string, string][] = [
+  ['kasus', 'kas', grammar.kasus], ['endungen', 'end', grammar.endungen], ['wort', 'wor', grammar.wort],
+  ['konj', 'kon', grammar.konj], ['passiv', 'pas', grammar.passiv], ['relativ', 'rel', grammar.relativ],
+  ['zeiten', 'zei', grammar.zeiten], ['verbprep', 'vp', verbs.verbprep], ['pruefung', 'pru', verbs.pruefung],
+  ['konnektor', 'knt', verbs.konnektor], ['arbeit', 'arb', life.arbeit], ['alltag', 'all', life.alltag],
+  ['wohnen', 'woh', life.wohnen], ['gesundheit', 'ges', life.gesundheit], ['medien', 'med', life.medien],
+  ['wortschatz', 'wsz', life.wortschatz], ['redewendung', 'red', life.redewendung],
+]
+
+/** Reads the line format described in content/grammar.ts. */
+function parse([topic, prefix, text]: [BuiltIn, string, string]): Card[] {
+  let rule = ''
+  return text.trim().split('\n').flatMap((line): Card[] => {
+    if (line.startsWith('>')) { rule = line.slice(1).trim(); return [] }
+    const [head, de, en, extra = '', own = ''] = line.split(/ \|(?= |$)/).map(f => f.trim())
+    const m = /^(\d+) ([TPOS])$/.exec(head)
+    if (!m || !de || !en) throw new Error(`Cannot read: ${line}`)
+    const id = prefix + m[1], why = own || rule
+    if (m[2] === 'T') return [type(id, topic, de, en, why, extra || undefined)]
+    if (m[2] === 'P') return [pick(id, topic, de, extra.split('; '), en, why)]
+    if (m[2] === 'S') return [say(id, topic, en, de, why)]
+    const [given, ...chunks] = de.split(' / ')
+    // Everything from the first closing mark of the last chunk on is shown as fixed text.
+    const last = /^([^.,?!]+)(.*)$/.exec(chunks.pop()!)!
+    return [order(id, topic, given, [...chunks, last[1]].join(' / '), last[2], en, why, extra ? [extra] : undefined)]
+  })
+}
+
+export const CARDS: Card[] = [...FIRST, ...BANK.flatMap(parse)]

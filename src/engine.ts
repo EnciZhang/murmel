@@ -9,7 +9,7 @@ export interface State {
   memory: Record<string, StoredMemory>
   days: Record<string, Day>
   topics: Partial<Record<Topic, { n: number; ok: number }>>
-  settings: { newPerDay: number; audio: boolean; imported: { count: number; through: string } | null }
+  settings: { newPerDay: number; audio: boolean; slow: boolean; imported: { count: number; through: string } | null }
 }
 
 export const SESSION_SIZE = 15
@@ -22,7 +22,7 @@ const scheduler = fsrs({ enable_fuzz: true, enable_short_term: false, maximum_in
 
 export const newState = (): State => ({
   v: 1, memory: {}, days: {}, topics: {},
-  settings: { newPerDay: 15, audio: true, imported: null },
+  settings: { newPerDay: 15, audio: true, slow: false, imported: null },
 })
 
 // ---------- dates (local calendar days)
@@ -66,27 +66,36 @@ export const topicScore = (s: State, t: Topic): number => {
   return ((r?.ok ?? 0) + 1) / ((r?.n ?? 0) + 2)
 }
 
-/** New cards, favouring topics with more mistakes while still covering every topic. */
-export function freshCards(s: State, cards: Card[], count: number): Card[] {
+type Random = () => number
+const draw = <T,>(list: T[], random: Random): T => list[Math.floor(random() * list.length)]
+
+/**
+ * New cards, drawn at random but not blindly: topics with more mistakes come up more often,
+ * every topic still gets its turn, and exercise types are mixed.
+ */
+export function freshCards(s: State, cards: Card[], count: number, random: Random = Math.random): Card[] {
   const pool = new Map<Topic, Card[]>()
   const seen = new Map<Topic, number>()
   for (const c of cards) {
     if (s.memory[c.id]) seen.set(c.topic, (seen.get(c.topic) ?? 0) + 1)
-    else pool.set(c.topic, [...(pool.get(c.topic) ?? []), c])
+    else if (pool.has(c.topic)) pool.get(c.topic)!.push(c)
+    else pool.set(c.topic, [c])
   }
   const out: Card[] = []
-  const used = (c: Card) => out.filter(o => o.kind === c.kind).length
+  const kinds = new Map<string, number>()
   while (out.length < count && pool.size) {
     let best: Topic | null = null, bestCost = Infinity
     for (const t of pool.keys()) {
-      const cost = ((seen.get(t) ?? 0) + 1) * topicScore(s, t) ** 2
+      const cost = ((seen.get(t) ?? 0) + 1) * topicScore(s, t) ** 2 * (1 + random() * 0.4)
       if (cost < bestCost) { best = t; bestCost = cost }
     }
     const list = pool.get(best!)!
-    // Within the topic, take the exercise type used least so far, to keep a session varied.
-    const pickedCard = list.reduce((a, b) => (used(b) < used(a) ? b : a))
-    list.splice(list.indexOf(pickedCard), 1)
-    out.push(pickedCard)
+    const used = (c: Card) => kinds.get(c.kind) ?? 0
+    const least = Math.min(...new Set(list.map(used)))
+    const card = draw(list.filter(c => used(c) === least), random)
+    list.splice(list.indexOf(card), 1)
+    out.push(card)
+    kinds.set(card.kind, least + 1)
     seen.set(best!, (seen.get(best!) ?? 0) + 1)
     if (!list.length) pool.delete(best!)
   }
@@ -114,9 +123,17 @@ export function extraSession(s: State, cards: Card[], now: Date): Card[] {
   return [...fresh, ...ahead].slice(0, SESSION_SIZE)
 }
 
-/** Tapping cards first, typing cards last, so the phone keyboard opens only once. */
-export const arrange = (cards: Card[]): Card[] =>
-  [...cards.filter(c => c.kind !== 'type'), ...cards.filter(c => c.kind === 'type')]
+export function shuffle<T>(list: T[], random: Random = Math.random): T[] {
+  const a = [...list]
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  return a
+}
+
+/** Random order, but typing cards last, so the phone keyboard opens only once. */
+export function arrange(cards: Card[], random: Random = Math.random): Card[] {
+  const mixed = shuffle(cards, random)
+  return [...mixed.filter(c => c.kind !== 'type'), ...mixed.filter(c => c.kind === 'type')]
+}
 
 // ---------- checking answers
 export function gap(de: string): { before: string; answers: string[]; after: string } {
@@ -135,6 +152,7 @@ export const checkOrder = (picked: string[], right: string[], alt: string[] = []
 
 export function fullSentence(c: Card): string {
   if (c.kind === 'say') return c.de
+  if (c.kind === 'flip') return c.back
   if (c.kind === 'order') return `${c.given} ${c.chunks.join(' ')}${c.end}`
   const g = gap(c.de)
   return g.before + g.answers[0] + g.after
@@ -147,18 +165,36 @@ export function autoGrade(c: Card, ok: boolean, ms: number): Grade {
   return c.kind === 'type' && ms < 6_000 ? EASY : GOOD
 }
 
+/** A short, stable file name for the recording of a sentence. */
+export function audioName(sentence: string): string {
+  let a = 0xdeadbeef, b = 0x41c6ce57
+  for (const ch of sentence) {
+    const c = ch.codePointAt(0)!
+    a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677)
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+  return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0')
+}
+
 // ---------- recording
 /** Records the first answer to a card in a session. In-session repeats are not recorded. */
 export function record(s: State, c: Card, grade: Grade, now: Date): void {
   const old = s.memory[c.id]
   const next = scheduler.next(old ?? createEmptyCard(now), now, grade).card
-  s.memory[c.id] = JSON.parse(JSON.stringify(next)) as StoredMemory
+  s.memory[c.id] = JSON.parse(JSON.stringify(next, (_, v) => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)) as StoredMemory
   const ok = grade === AGAIN ? 0 : 1
   const day = (s.days[dayKey(now)] ??= { n: 0, ok: 0, fresh: 0, done: false })
   day.n++; day.ok += ok
   if (!old) day.fresh++
   const t = (s.topics[c.topic] ??= { n: 0, ok: 0 })
   t.n++; t.ok += ok
+}
+
+/** Forgets everything learned about cards that no longer exist, such as a deleted deck. */
+export function forget(s: State, topic: Topic, ids: string[]): void {
+  for (const id of ids) delete s.memory[id]
+  delete s.topics[topic]
 }
 
 export function finishSession(s: State, now: Date): void {
@@ -185,10 +221,18 @@ export function parseState(json: string): State {
     if (isObj(t)) s.topics[k as Topic] = { n: int(t.n), ok: int(t.ok) }
   }
   if (isObj(raw.settings)) {
-    const { newPerDay, audio, imported } = raw.settings
+    const { newPerDay, audio, slow, imported } = raw.settings
     s.settings.newPerDay = int(newPerDay, 50)
     s.settings.audio = audio !== false
+    s.settings.slow = slow === true
     if (isObj(imported) && isDay(imported.through)) s.settings.imported = { count: int(imported.count, 20000), through: imported.through }
   }
   return s
+}
+
+/** Practice of one topic or deck: due cards first, then new ones, then whatever is due soonest. */
+export function focusSession(s: State, cards: Card[], now: Date): Card[] {
+  const due = dueCards(s, cards, now).slice(0, SESSION_SIZE)
+  const taken = new Set(due.map(c => c.id))
+  return [...due, ...extraSession(s, cards.filter(c => !taken.has(c.id)), now)].slice(0, SESSION_SIZE)
 }
