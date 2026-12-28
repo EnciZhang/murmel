@@ -30,6 +30,7 @@ export const TOPICS = {
   redewendung: 'Redewendungen',
 } as const
 
+export type Level = 0 | 1 | 2
 export type BuiltIn = keyof typeof TOPICS
 export type Lang = 'de' | 'it' | 'zh'
 /** A built-in topic, a unit of the Italian or Chinese course, or one of the learner's own decks. */
@@ -40,8 +41,12 @@ interface Base {
   id: string; topic: Topic; en: string; why: string
   /** Position in a beginner course, which is learned in order. */
   step?: number
-  /** Cards that must have been learned first. */
+  /** How far into a course the card is: 0 is A1, 1 is A2, 2 is upper A2 to B1. */
+  level?: Level
+  /** Words of the same unit that must have been learned first. */
   needs?: string[]
+  /** Words of earlier units, with their level: known already if the learner started above it. */
+  assumes?: [id: string, level: Level][]
 }
 export interface TypeCard extends Base { kind: 'type'; de: string; hint?: string }
 export interface PickCard extends Base { kind: 'pick'; de: string; wrong: string[] }
@@ -220,13 +225,19 @@ function parse([topic, prefix, text]: [Topic, string, string]): Card[] {
 export const CARDS: Card[] = [...FIRST, ...BANK.flatMap(parse)]
 
 export type Title = Partial<Record<UiLang, string>>
-/** A beginner course: units in order, each with its words first and then sentences. */
-function course(lang: 'it' | 'zh', source: string): { cards: Card[]; topics: Record<string, Title> } {
+/**
+ * A course in steps: units in order, each with its words first and then sentences.
+ * a2 and b1 are the units where those levels begin.
+ */
+function course(lang: 'it' | 'zh', source: string, a2: string, b1: string): { cards: Card[]; topics: Record<string, Title> } {
   const topics: Record<string, Title> = {}
+  let level: Level = 0
   const cards = source.trim().split(/^# /m).filter(Boolean).flatMap((unit): Card[] => {
     const [head, ...lines] = unit.trim().split('\n')
     const [key, de, en, own] = head.split(' | ')
     const topic = `${lang}.${key}` as Topic
+    if (key === a2) level = 1
+    if (key === b1) level = 2
     topics[topic] = { de, en, [lang]: own }
     const vocabulary: Card[] = [], tones: Card[] = []
     for (const line of lines) if (line.startsWith('= ')) {
@@ -235,28 +246,31 @@ function course(lang: 'it' | 'zh', source: string): { cards: Card[]; topics: Rec
       const id = `${lang}:${de}`
       vocabulary.push({ kind: 'word', id, topic, de, en, why: '' })
       const pinyin = PINYIN.get(de) ?? ''
-      if (lang === 'zh' && toneVariants(pinyin).length) tones.push({ kind: 'tone', id: `zh~${de}`, topic, de, en, pinyin, why: '', needs: [id] })
+      // Tone drills belong to the first steps. Later units spend that time on sentences.
+      if (lang === 'zh' && level < 2 && toneVariants(pinyin).length) tones.push({ kind: 'tone', id: `zh~${de}`, topic, de, en, pinyin, why: '', needs: [id] })
     }
-    return [...vocabulary, ...tones, ...parse([topic, topic, lines.filter(l => !l.startsWith('= ')).join('\n')])]
+    return [...vocabulary, ...tones, ...parse([topic, topic, lines.filter(l => !l.startsWith('= ')).join('\n')])].map(c => ({ ...c, level }))
   })
-  const taught = new Set(cards.map(c => c.id))
+  const taught = new Map(cards.filter(c => c.kind === 'word').map(c => [c.id, c]))
   cards.forEach((c, i) => {
     c.step = i
     // A Chinese sentence waits until all its words are known.
     if (lang === 'zh' && c.kind !== 'word' && c.kind !== 'tone' && c.kind !== 'flip') {
       const text = c.kind === 'order' ? [c.given, ...c.chunks].join(' ') + c.end : c.de.replace(/\|[^}]*/, '').replace(/[{}]/g, '')
-      c.needs = [...new Set(words(text).map(w => `zh:${w.word}`))].filter(id => taught.has(id))
+      const used = [...new Set(words(text).map(w => `zh:${w.word}`))].flatMap(id => taught.get(id) ?? [])
+      c.needs = used.filter(w => w.topic === c.topic).map(w => w.id)
+      c.assumes = used.filter(w => w.topic !== c.topic).map(w => [w.id, w.level!])
     }
     // An Italian sentence waits for all words of its unit.
     if (lang === 'it' && c.kind !== 'word') c.needs = cards.filter(w => w.kind === 'word' && w.topic === c.topic).map(w => w.id)
   })
   return { cards, topics }
 }
-const italian = course('it', ITALIAN), chinese = course('zh', CHINESE)
+const italian = course('it', ITALIAN, 'routine', 'racconti'), chinese = course('zh', CHINESE, 'unterwegs', 'jieguo')
 
 export interface Course { id: Lang; badge: string; level: string; cards: Card[]; topics: Record<string, Title> }
 export const COURSES: Course[] = [
   { id: 'de', badge: 'DE', level: 'B1/B2', cards: CARDS, topics: Object.fromEntries(Object.entries(TOPICS).map(([k, de]) => [k, { de }])) },
-  { id: 'it', badge: 'IT', level: 'A1/A2', ...italian },
-  { id: 'zh', badge: '中', level: 'A1/A2', ...chinese },
+  { id: 'it', badge: 'IT', level: 'A1–B1', ...italian },
+  { id: 'zh', badge: '中', level: 'A1–B1', ...chinese },
 ]

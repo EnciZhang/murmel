@@ -1,6 +1,6 @@
 # Murmel
 
-Fast language practice with spaced repetition: German B1/B2 (Swiss spelling), Italian A1/A2 and Chinese A1/A2 (simplified, with pinyin). An installable web app that works from the device. Signing in is optional and keeps progress and decks the same on several devices.
+Fast language practice with spaced repetition: German B1/B2 (Swiss spelling), Italian and Chinese A1 to B1 (simplified characters, with pinyin), with a choice of where to start. An installable web app that works from the device. Signing in is optional and keeps progress and decks the same on several devices.
 
 - `npm run dev`: develop
 - `npm test`: test the learning logic, the content and the deck importer

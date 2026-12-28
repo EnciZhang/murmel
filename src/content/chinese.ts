@@ -1,4 +1,4 @@
-// Chinese A1-A2, simplified characters. Units are learned in this order. Format:
+// Chinese A1-B1, simplified characters. Units are learned in this order. Format:
 //   # key | title in German | in English | in the course's language   starts a unit (the key must never change)
 //   = 茶 chá | tea                   a word with its pinyin: introduced first, then asked, also for its tones
 //   > rule, and 01 T/P/O/S/L lines   as in italian.ts, but with a space between words
@@ -489,6 +489,378 @@ export const CHINESE = `
 11 L | 下个月 我们 去 山 上 玩。 | Next month we're going to the mountains.
 12 L | 我 的 行李 在 哪儿？ | Where is my luggage?
 13 L | 我 每天 运动 半 个 小时。 | I exercise for half an hour every day.
+
+# jieguo | Ergebnisse: 听懂, 找到 | Results: 听懂, 找到 | 结果补语
+= 找 zhǎo | to look for
+= 看见 kànjiàn | to see
+= 听见 tīngjiàn | to hear
+= 清楚 qīngchu | clear
+= 错 cuò | wrong
+= 对 duì | right, correct; towards
+= 字 zì | character (writing)
+= 句子 jùzi | sentence
+= 作业 zuòyè | homework
+= 钥匙 yàoshi | key
+= 眼镜 yǎnjìng | glasses
+= 终于 zhōngyú | finally
+= 刚才 gāngcái | just now
+= 记得 jìde | to remember
+= 着急 zháojí | anxious, in a hurry
+= 吧 ba | (makes a suggestion)
+= 呢 ne | (and ...? / where is ...?)
+> The result follows the verb directly: 找 is "to look for", 找到 is "to find".
+01 P | 我 找 {到} 钥匙 了。 | I've found the key. | 得; 在; 给
+02 P | 你 听 {懂} 了 吗？ | Did you understand what you heard? | 错; 完; 给
+03 O | 对不起， 我 / 写 / 错 / 了 / 一 个 字。 | Sorry, I've written one character wrong.
+04 P | 你 的 作业 做 {完} 了 吗？ | Have you finished your homework? | 懂; 见; 错
+> The negative is 没 before the verb, without 了 at the end.
+05 P | 对不起， 我 {没} 听 清楚。 | Sorry, I didn't hear that clearly. | 不; 别; 了
+06 P | 刚才 我 {看见} 你 弟弟 了。 | I saw your younger brother just now. | 听见; 觉得; 记得 | 见 shows that you really saw or heard it: 看见, 听见.
+07 O | 他 / 终于 / 找 / 到 / 工作 / 了。 | He has finally found a job. | | 找到: 到 shows that the search was successful. 终于 stands before the verb.
+08 T | 这 个 句子 我 没 看 {懂}。 | I didn't understand this sentence. | to understand
+09 S | 别 着急， 慢 慢 说。 | Don't rush, take your time and speak slowly.
+10 S | 你 还 记得 他 的 名字 吗？ | Do you still remember his name?
+11 L | 我 的 眼镜 呢？ 你 看见 了 吗？ | Where are my glasses? Have you seen them?
+12 L | 你 听见 了 吗？ 有 人 叫 你。 | Did you hear that? Someone's calling you.
+13 L | 我们 走 吧， 已经 六 点 了。 | Let's go, it's already six o'clock.
+14 L | 你 说 得 对， 我 写 错 了。 | You're right, I wrote it wrong.
+
+# fangxiang | Richtungen: hinein, hinaus | Directions: in, out, up, down | 趋向补语
+= 进 jìn | to enter
+= 出 chū | to go out
+= 过来 guòlái | to come over
+= 拿 ná | to take, to hold
+= 搬 bān | to move (house, things)
+= 帮 bāng | to help (someone do something)
+= 楼上 lóushàng | upstairs
+= 楼下 lóuxià | downstairs
+= 电梯 diàntī | lift
+= 门 mén | door
+= 外面 wàimiàn | outside
+= 办公室 bàngōngshì | office
+= 突然 tūrán | suddenly
+= 跑 pǎo | to run
+= 站 zhàn | to stand
+= 着 zhe | (shows a state that goes on)
+= 马上 mǎshàng | right away
+= 一会儿 yíhuìr | a little while
+> 来 is towards the speaker, 去 is away from the speaker: 进来 (come in), 进去 (go in).
+01 P | 外面 很 冷， 快 进 {来} 吧！ | It's cold outside, come in quickly! (I am inside) | 去; 到; 出
+02 P | 我 在 楼上， 你 上 {来} 吧。 | I'm upstairs, come up. | 去; 下; 出
+03 P | 他 不 在 办公室， 他 出 {去} 了。 | He isn't in the office, he has gone out. | 来; 进; 里
+> A place goes between the verb and 来 or 去: 回家去.
+04 O | 他 / 已经 / 回 / 家 / 去 / 了。 | He has already gone back home.
+05 O | 她 / 突然 / 跑 / 出 / 去 / 了。 | She suddenly ran out. | | 跑 + 出去: run + out, away from the speaker.
+06 P | 你 能 {帮} 我 把 行李 拿 上 去 吗？ | Can you help me take the luggage up? | 从; 到; 离 | 帮 + person + verb: to help someone do something.
+07 O | 我 给 你 / 带 / 来 / 了 / 一 本 书。 | I've brought you a book. | | 带来 = bring here. 给 + person stands before the verb.
+> Verb + 着 describes a state: 站着 (is standing), 开着 (is on, is open).
+08 P | 门 外面 站 {着} 一 个 人。 | There's someone standing outside the door. | 过; 得; 的
+09 S | 请 进， 请 坐。 | Please come in and sit down.
+10 S | 我们 坐 电梯 上 去 吧。 | Let's take the lift up.
+11 S | 他们 去年 搬 家 了。 | They moved house last year.
+12 L | 我 在 楼下 等 你。 | I'm waiting for you downstairs.
+13 L | 请 等 一会儿， 我 马上 下 来。 | Please wait a moment, I'll be right down.
+14 L | 他 拿 着 一 杯 咖啡 走 过来 了。 | He came over holding a cup of coffee.
+
+# bazi | Im Haushalt: 把 | Around the house: 把 | 家务：把字句
+= 放 fàng | to put
+= 桌子 zhuōzi | table
+= 椅子 yǐzi | chair
+= 冰箱 bīngxiāng | fridge
+= 厨房 chúfáng | kitchen
+= 洗 xǐ | to wash
+= 手 shǒu | hand
+= 碗 wǎn | bowl
+= 打扫 dǎsǎo | to clean, to sweep
+= 干净 gānjìng | clean
+= 灯 dēng | lamp, light
+= 关 guān | to close, to switch off
+= 开 kāi | to open, to switch on
+= 打开 dǎkāi | to open up
+= 窗户 chuānghu | window
+= 垃圾 lājī | rubbish
+= 扔 rēng | to throw away
+= 空调 kōngtiáo | air conditioning
+= 先 xiān | first (before something else)
+= 然后 ránhòu | then, afterwards
+> After 把 + object, the verb needs something behind it: a result, a direction or a place.
+01 O | 请 / 把 / 灯 / 关 / 上。 | Please switch off the light.
+02 P | 她 {把} 菜 放 在 冰箱 里 了。 | She has put the food in the fridge. | 给; 从; 对
+03 P | 别 把 书 放 {在} 椅子 上。 | Don't put the books on the chair. | 从; 给; 了
+04 P | 我 把 碗 洗 {干净} 了。 | I've washed the bowls clean. | 漂亮; 容易; 高兴
+05 O | 你 / 把 / 垃圾 / 扔 / 了 / 吗？ | Have you thrown away the rubbish?
+> 没, 别 and 不 stand before 把, not before the verb.
+06 P | 对不起， 我 {没} 把 门 关 上。 | Sorry, I didn't close the door. | 过; 得; 吗
+07 P | 先 洗 手， {然后} 吃 饭。 | First wash your hands, then eat. | 因为; 还是; 但是 | 先 ... 然后 ...: first ..., then ...
+08 T | 太 热 了， 请 把 窗户 {打开}。 | It's too hot, please open the window. | to open up | 把 + object + verb + result: 把窗户打开.
+09 S | 我 把 钥匙 忘 在 家 里 了。 | I've left my key at home.
+10 S | 你 把 手机 放 在 哪儿 了？ | Where did you put your phone?
+11 S | 请 把 空调 关 上。 | Please switch off the air conditioning.
+12 L | 星期天 我们 一起 打扫 房间。 | On Sunday we clean the rooms together.
+13 L | 厨房 里 的 灯 还 开 着。 | The light in the kitchen is still on.
+14 L | 桌子 上 放 着 两 杯 茶。 | There are two cups of tea on the table.
+
+# bei | Pech gehabt: 被 | Bad luck: 被 | 倒霉的一天：被字句
+= 被 bèi | by (someone), was ...
+= 丢 diū | to lose (a thing)
+= 偷 tōu | to steal
+= 坏 huài | broken, bad
+= 自行车 zìxíngchē | bicycle
+= 钱包 qiánbāo | wallet
+= 警察 jǐngchá | police
+= 修 xiū | to repair
+= 路 lù | road, way
+= 小心 xiǎoxīn | to be careful
+= 发现 fāxiàn | to discover, to notice
+= 借 jiè | to borrow, to lend
+= 雨伞 yǔsǎn | umbrella
+= 蛋糕 dàngāo | cake
+= 迟到 chídào | to be late
+= 堵车 dǔchē | traffic jam
+= 糟糕 zāogāo | awful, oh no
+= 只好 zhǐhǎo | to have no choice but to
+> Thing + 被 + (person) + verb + result: something was done to it, often something unwelcome.
+01 P | 我 的 自行车 {被} 偷 了。 | My bicycle was stolen. | 把; 从; 比
+02 O | 我 的 钱包 / 被 / 人 / 偷 / 走 / 了。 | My wallet was stolen by someone.
+03 P | 雨伞 被 弟弟 拿 {走} 了。 | The umbrella was taken by my younger brother. | 在; 给; 得
+04 O | 蛋糕 / 被 / 孩子 / 吃 / 完 / 了。 | The cake has been eaten up by the children.
+> 把 looks at the person who does it, 被 at the thing it happens to.
+05 P | 我 {把} 手机 丢 了。 | I've lost my mobile phone. | 被; 比; 得
+06 P | 因为 堵车， 所以 我 {迟到} 了。 | I was late because of a traffic jam. | 发现; 小心; 修 | 堵车 = to be stuck in traffic. 迟到 = to arrive late.
+07 P | 没有 公共汽车 了， 我 {只好} 走 回 家。 | There were no more buses, so I had no choice but to walk home. | 刚才; 非常; 终于 | 只好 + verb: there is no other choice.
+08 T | 我 的 电脑 {坏} 了。 | My computer is broken. | broken | 坏了 = broken, no longer working.
+09 S | 糟糕， 我 的 护照 丢 了！ | Oh no, I've lost my passport!
+10 S | 对不起， 我 迟到 了。 | Sorry I'm late.
+11 S | 路 上 小心！ | Take care on the way!
+12 L | 我 发现 门 没 关 上。 | I noticed that the door wasn't closed.
+13 L | 你 能 借 我 一点儿 钱 吗？ | Can you lend me a little money?
+14 L | 自行车 已经 修 好 了。 | The bicycle has already been repaired.
+15 L | 警察 问 了 我 很 多 问题。 | The police asked me a lot of questions.
+
+# keneng | Können und nicht können: 听不懂 | Can and can't: 听不懂 | 可能补语
+= 声音 shēngyīn | sound, voice
+= 这么 zhème | so, this (much)
+= 记 jì | to memorise, to note
+= 睡不着 shuì bu zháo | can't fall asleep
+= 练习 liànxí | to practise
+= 复习 fùxí | to revise
+= 提高 tígāo | to improve
+= 水平 shuǐpíng | level
+= 流利 liúlì | fluent
+= 语法 yǔfǎ | grammar
+= 发音 fāyīn | pronunciation
+= 大声 dàshēng | loudly
+= 最近 zuìjìn | recently
+= 简单 jiǎndān | simple
+= 够 gòu | enough
+= 一定 yídìng | definitely
+> Between the verb and its result, 得 means "can" and 不 means "can't": 听得懂, 听不懂.
+01 P | 声音 太 小， 我 听 {不} 清楚。 | The sound is too low, I can't hear it clearly. | 没; 别; 得
+02 P | 这么 多 菜， 我们 吃 不 {完}。 | So much food, we can't finish it. | 懂; 见; 错
+03 P | 你 看 {得} 懂 这 个 字 吗？ | Can you understand this character? | 的; 了; 过
+04 O | 他 说 得 太 快， / 我 / 听 / 不 / 懂。 | He speaks too fast, I can't understand him.
+05 P | 门 打 不 {开}。 | The door won't open. | 见; 完; 懂
+06 P | 这么 多 名字， 我 记 不 {住}。 | So many names, I can't remember them. | 见; 懂; 开
+> The time something takes stands after the verb and before the object: 练习半个小时汉语.
+07 O | 我 / 每天 / 练习 / 半 个 小时 / 汉语。 | I practise Chinese for half an hour every day.
+08 T | 她 汉语 说 得 很 {流利}。 | She speaks Chinese fluently. | fluent | After 得 you say how someone does something: 说得很流利.
+09 S | 请 大声 一点儿。 | A bit louder, please.
+10 S | 我 想 提高 我 的 汉语 水平。 | I'd like to improve my level of Chinese.
+11 S | 我 最近 晚上 睡不着。 | Recently I can't fall asleep at night.
+12 L | 语法 不 难， 但是 要 多 练习。 | The grammar isn't difficult, but you have to practise a lot.
+13 L | 这 个 句子 很 简单， 你 一定 看 得 懂。 | This sentence is simple, you can definitely understand it.
+14 L | 他 的 发音 很 清楚。 | His pronunciation is very clear.
+15 L | 考试 以前 要 复习。 | You have to revise before an exam.
+16 L | 我 带 的 钱 不 够。 | I haven't brought enough money.
+
+# shijian | Zeit und Dauer: 就 und 才 | Time and duration: 就 and 才 | 时间：就和才
+= 才 cái | only then, not until
+= 刚 gāng | just, only just
+= 久 jiǔ | long (time)
+= 以后 yǐhòu | after, later
+= 经常 jīngcháng | often
+= 有时候 yǒu shíhou | sometimes
+= 从来 cónglái | (with 没 or 不) never
+= 周末 zhōumò | weekend
+= 结婚 jiéhūn | to get married
+= 毕业 bìyè | to graduate
+= 一直 yìzhí | all the time; straight on
+= 起飞 qǐfēi | to take off (plane)
+= 习惯 xíguàn | habit, to be used to
+= 快要 kuàiyào | about to
+> A length of time with 了 at the end means it is still going on: 已经三年了.
+01 P | 我 学习 汉语 已经 三 年 {了}。 | I've been learning Chinese for three years now. | 过; 的; 着
+02 O | 我们 / 等 / 了 / 一 个 小时。 | We waited for an hour.
+03 P | 你 来 瑞士 多 {久} 了？ | How long have you been in Switzerland? | 远; 高; 快
+> 就 means earlier or sooner than expected, 才 means later than expected. After 才 there is no 了.
+04 P | 他 昨天 十 二 点 {才} 睡觉。 | He didn't go to bed until twelve yesterday. | 就; 再; 更
+05 P | 她 今天 五 点 {就} 起床 了。 | She was already up at five today. | 才; 再; 更
+> 一 ... 就 ...: as soon as ..., ...
+06 P | 我 一 下班 {就} 回 家。 | I go home as soon as I finish work. | 才; 也; 还
+07 O | 飞机 / 快要 / 起飞 / 了。 | The plane is about to take off.
+08 P | 我 {从来} 没 去 过 北京。 | I've never been to Beijing. | 经常; 一直; 有时候 | 从来没 + verb + 过: never before. 从来不 + verb: never, as a habit.
+09 O | 他 / 一直 / 住 / 在 / 北京。 | He has always lived in Beijing. | | 一直 stands before the verb: all the time, without a break.
+10 T | 下班 {以后} 我 去 买 东西。 | After work I'm going shopping. | after | 以后 comes after the event: 下班以后.
+11 S | 好 久 不 见， 你 怎么样？ | Long time no see, how are you?
+12 S | 我 已经 习惯 了。 | I've already got used to it.
+13 L | 他们 刚 结婚。 | They've just got married.
+14 L | 周末 我 有时候 去 看 电影。 | At the weekend I sometimes go to the cinema.
+15 L | 毕业 以后 你 想 做 什么？ | What do you want to do after you graduate?
+16 L | 我们 经常 一起 吃 饭。 | We often eat together.
+
+# lianjie | Sätze verbinden | Linking sentences | 连接句子
+= 虽然 suīrán | although
+= 不但 búdàn | not only
+= 而且 érqiě | but also, moreover
+= 除了 chúle | except, besides
+= 以外 yǐwài | (closes a phrase with 除了)
+= 只要 zhǐyào | as long as
+= 只有 zhǐyǒu | only (if)
+= 或者 huòzhě | or (in statements)
+= 其实 qíshí | actually
+= 不过 búguò | however
+= 最后 zuìhòu | in the end, last
+= 决定 juédìng | to decide
+= 别人 biérén | other people
+= 努力 nǔlì | hard-working, to make an effort
+= 机会 jīhuì | opportunity
+= 成功 chénggōng | to succeed, success
+= 聪明 cōngming | clever
+> These come in pairs: 虽然 ... 但是 (although), 不但 ... 而且 (not only ... but also).
+01 P | {虽然} 很 累， 但是 我 很 高兴。 | I'm tired but happy. | 因为; 如果; 除了
+02 P | 他 不但 会 说 英语， {而且} 会 说 汉语。 | He speaks not only English but also Chinese. | 或者; 所以; 因为
+> 除了 ... 以外, ... 都: "except". 除了 ... 以外, ... 还 or 也: "besides".
+03 P | {除了} 星期天 以外， 我 每天 都 工作。 | I work every day except Sunday. | 虽然; 只要; 因为
+> 只要 ... 就: as long as, that is enough. 只有 ... 才: only if, there is no other way.
+04 P | 只要 你 努力， {就} 能 成功。 | As long as you make an effort, you can succeed. | 才; 但是; 或者
+05 P | 只有 多 练习， {才} 能 说 得 流利。 | Only if you practise a lot can you speak fluently. | 就; 还; 都
+06 P | 周末 我 看 书 {或者} 听 音乐。 | At the weekend I read or listen to music. | 还是; 所以; 不过 | 还是 means "or" only in questions with a choice.
+07 O | 其实 / 我 / 不 / 喜欢 / 喝 / 咖啡。 | Actually I don't like drinking coffee. | | 其实 can open the sentence: actually, in fact.
+08 O | 她 / 不但 / 聪明， / 而且 / 很 / 努力。 | She's not only clever but also hard-working. | | 不但 ... 而且 ...: not only ... but also.
+09 T | 我 很 想 去， {不过|但是} 我 没有 时间。 | I'd really like to go, however I don't have time. | however | 不过 and 但是 both mean "but". 不过 is a little softer.
+10 S | 这 是 一 个 好 机会。 | This is a good opportunity.
+11 S | 我 还 没 决定。 | I haven't decided yet.
+12 L | 除了 汉语 以外， 他 还 会 说 德语。 | Besides Chinese, he also speaks German.
+13 L | 最后 我们 决定 坐 火车 去。 | In the end we decided to go by train.
+14 L | 别人 都 走 了， 只有 他 还 在。 | Everyone else has left, only he is still here.
+15 L | 虽然 下雨， 但是 我们 还 想 去。 | Although it's raining, we still want to go.
+
+# bianhua | Mehr und mehr: Vergleiche | More and more: comparisons | 越来越：比较与变化
+= 越来越 yuè lái yuè | more and more
+= 越 yuè | the more (used twice)
+= 那么 nàme | so, as (... as that)
+= 比较 bǐjiào | rather, quite
+= 差不多 chàbuduō | almost, about the same
+= 城市 chéngshì | city
+= 农村 nóngcūn | countryside
+= 房子 fángzi | house
+= 安静 ānjìng | quiet
+= 热闹 rènao | lively
+= 方便 fāngbiàn | convenient
+= 年轻 niánqīng | young
+= 变化 biànhuà | change
+= 人口 rénkǒu | population
+= 季节 jìjié | season
+= 春天 chūntiān | spring
+= 夏天 xiàtiān | summer
+= 冬天 dōngtiān | winter
+= 暖和 nuǎnhuo | warm
+> 越来越 + adjective: more and more. 越 A 越 B: the more A, the more B.
+01 P | 天气 {越来越} 冷 了。 | The weather is getting colder and colder. | 差不多; 那么; 比较
+02 P | 她 越 说 {越} 快。 | The more she talks, the faster she gets. | 更; 最; 比
+> A 没有 B 那么 + adjective: A is not as ... as B.
+03 P | 农村 {没有} 城市 那么 方便。 | The countryside isn't as convenient as the city. | 不; 别; 比
+> How big the difference is goes after the adjective: 贵得多 (much more expensive), 大三岁 (three years older).
+04 P | 这 个 房子 比 那 个 贵 得 {多}。 | This house is much more expensive than that one. | 很; 更; 最
+05 P | 我 比 他 {大} 三 岁。 | I'm three years older than him. | 高; 多; 远 | Age is compared with 大 and 小.
+06 O | 冬天 / 没有 / 夏天 / 那么 / 热闹。 | Winter isn't as lively as summer. | | A 没有 B 那么 + adjective: A is not as ... as B.
+07 P | 这 两 个 城市 {差不多} 大。 | These two cities are about the same size. | 越来越; 那么; 最 | 差不多 + adjective: about equally.
+08 T | 住 在 这儿 {比较} 安静。 | It's rather quiet living here. | rather | 比较 before an adjective: rather, quite.
+09 O | 瑞士 / 比 / 中国 / 小 / 得 / 多。 | Switzerland is much smaller than China.
+10 S | 你 最 喜欢 什么 季节？ | Which season do you like best?
+11 S | 我 觉得 住 在 城市 里 更 方便。 | I think living in the city is more convenient.
+12 L | 春天 来 了， 天气 越来越 暖和。 | Spring is here and the weather is getting warmer and warmer.
+13 L | 北京 的 变化 很 大。 | Beijing has changed a lot.
+14 L | 城市 的 人口 越来越 多。 | The population of the city keeps growing.
+15 L | 他 比 我 年轻 得 多。 | He's much younger than me.
+
+# zhichang | Im Büro | At the office | 职场
+= 经理 jīnglǐ | manager
+= 同事 tóngshì | colleague
+= 面试 miànshì | interview
+= 经验 jīngyàn | experience
+= 工资 gōngzī | salary
+= 合同 hétong | contract
+= 加班 jiābān | to work overtime
+= 请假 qǐngjià | to ask for time off
+= 出差 chūchāi | to go on a business trip
+= 邮件 yóujiàn | email
+= 发 fā | to send
+= 客户 kèhù | client
+= 会议 huìyì | meeting
+= 计划 jìhuà | plan
+= 负责 fùzé | to be responsible for
+= 解决 jiějué | to solve
+= 让 ràng | to let, to have (someone do)
+= 关于 guānyú | about, concerning
+= 满意 mǎnyì | satisfied
+= 压力 yālì | pressure, stress
+= 不好意思 bù hǎoyìsi | excuse me, sorry (mild)
+> 让 + person + verb: to have or let someone do something.
+01 P | 经理 {让} 我 明天 去 出差。 | The manager is sending me on a business trip tomorrow. | 被; 把; 从
+02 P | 我 {给} 客户 发 了 一 个 邮件。 | I sent the client an email. | 把; 从; 比 | 给 + person + 发邮件: to send someone an email.
+03 O | 她 / 负责 / 这 个 / 计划。 | She is responsible for this plan. | | 负责 + thing: to be responsible for something, without a preposition.
+04 O | 我 / 明天 / 想 / 请假。 | I'd like to take tomorrow off. | 想 明天 请假 | 请假 = to ask for time off.
+05 P | 会议 {从} 两 点 开始。 | The meeting starts at two. | 到; 离; 给 | 从 + time + 开始: to start at.
+06 P | 这 是 一 本 {关于} 工作 的 书。 | This is a book about work. | 因为; 除了; 虽然 | 关于 + topic + 的: about a topic.
+07 T | 我们 应该 一起 {解决} 这 个 问题。 | We should solve this problem together. | to solve | 解决问题 = to solve a problem.
+> 对 + thing + 很满意: satisfied with something.
+08 P | 我 {对} 我 的 工作 很 满意。 | I'm very satisfied with my job. | 给; 从; 让
+09 S | 我 有 五 年 的 工作 经验。 | I have five years of work experience.
+10 S | 不好意思， 我 今天 要 加班。 | Sorry, I have to work overtime today.
+11 S | 你 看 到 我 的 邮件 了 吗？ | Have you seen my email?
+12 L | 我 明天 有 一 个 面试。 | I have an interview tomorrow.
+13 L | 我 的 同事 都 很 努力。 | My colleagues are all hard-working.
+14 L | 最近 工作 压力 很 大。 | There's been a lot of pressure at work recently.
+15 L | 合同 上 写 着 工资 是 多少。 | The contract says how much the salary is.
+
+# kanfa | Die eigene Meinung | Giving your opinion | 看法与意见
+= 认为 rènwéi | to think, to be of the opinion
+= 同意 tóngyì | to agree
+= 意见 yìjiàn | opinion
+= 道理 dàoli | sense, reason
+= 感兴趣 gǎn xìngqù | to be interested
+= 文化 wénhuà | culture
+= 历史 lìshǐ | history
+= 新闻 xīnwén | news
+= 环境 huánjìng | environment
+= 保护 bǎohù | to protect
+= 重要 zhòngyào | important
+= 影响 yǐngxiǎng | influence
+= 健康 jiànkāng | healthy, health
+= 抽烟 chōuyān | to smoke
+= 网上 wǎngshàng | online
+= 了解 liǎojiě | to understand, to find out about
+= 可能 kěnéng | maybe, possible
+= 必须 bìxū | must
+= 好像 hǎoxiàng | to seem, as if
+= 为了 wèile | in order to, for
+> 对 + thing + 感兴趣: to be interested in something.
+01 P | 我 {对} 中国 历史 很 感兴趣。 | I'm very interested in Chinese history. | 给; 从; 在
+02 P | 我 {不} 同意 你 的 意见。 | I don't agree with your opinion. | 过; 别; 了 | 同意 is negated with 不: 不同意.
+03 P | 我 {认为} 健康 最 重要。 | I think health is the most important thing. | 解决; 影响; 保护 | 认为 introduces a considered opinion. It is more formal than 觉得.
+04 O | 抽烟 / 对 / 身体 / 不 / 好。 | Smoking is bad for your health.
+05 O | 我们 / 必须 / 保护 / 环境。 | We must protect the environment. | | 必须 + verb: must.
+06 P | 他 今天 没 来， {可能} 生病 了。 | He didn't come today, maybe he's ill. | 必须; 虽然; 或者 | 可能 can open the sentence: maybe.
+07 P | {好像} 要 下雨 了。 | It looks like it's going to rain. | 必须; 虽然; 同意 | 好像 = it seems, it looks as if.
+08 T | 这 件 事 对 我 很 {重要}。 | This matter is very important to me. | important | 对 + person + 很重要: important to someone.
+09 P | {为了} 健康， 他 不 抽烟 了。 | He has stopped smoking for his health. | 除了; 虽然; 好像 | 不 + verb + 了: no longer.
+10 S | 你 对 什么 感兴趣？ | What are you interested in?
+11 S | 我 觉得 你 说 得 很 有 道理。 | I think what you say makes a lot of sense.
+12 S | 我 想 多 了解 中国 文化。 | I'd like to find out more about Chinese culture.
+13 L | 我 在 网上 看 到 了 这 个 新闻。 | I saw this news online.
+14 L | 手机 对 孩子 的 影响 很 大。 | Mobile phones have a big influence on children.
+15 L | 你 也 同意 这 个 计划 吗？ | Do you agree with this plan too?
 `
 
 /** Words used in sentences but not taught as cards of their own. */

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
-import { CARDS, COURSES, type Card } from './content.ts'
+import { CARDS, COURSES, type Card, type Level } from './content.ts'
 import * as e from './engine.ts'
 import { PINYIN, toneVariants, words } from './pinyin.ts'
 
@@ -134,12 +134,13 @@ test('practising one topic stays inside it and is never empty', () => {
 
 const course = (id: string) => COURSES.find(c => c.id === id)!
 /** Plays one lesson a day and returns the state and the lessons. */
-function study(cards: Card[], days: number) {
+function study(all: Card[], days: number, level: Level = 0) {
   const s = e.newState(), lessons: Card[][] = []
+  s.settings.level = { it: level, zh: level }
   for (let d = 0; d < days; d++) {
-    const plan = e.plannedSession(s, cards, e.addDays(now, d))
+    const plan = e.plannedSession(s, e.offered(s, all), e.addDays(now, d))
     for (const c of plan) {
-      if (!s.memory[c.id]) for (const id of c.needs ?? []) assert.ok(s.memory[id], `${c.id} came before ${id}`)
+      if (!s.memory[c.id]) for (const id of [...c.needs ?? [], ...(c.assumes ?? []).filter(a => a[1] >= level).map(a => a[0])]) assert.ok(s.memory[id], `${c.id} came before ${id}`)
       e.record(s, c, e.GOOD, e.addDays(now, d))
     }
     lessons.push(plan)
@@ -154,6 +155,35 @@ test('beginner courses: words come first, units in order, and everything is reac
     assert.ok(lessons[0].every(c => Object.keys(topics).indexOf(c.topic) <= 1))
     assert.deepEqual(cards.filter(c => !s.memory[c.id]).map(c => c.id), [])
   }
+})
+
+test('starting higher skips the units below, and nothing above stays locked', () => {
+  for (const id of ['it', 'zh']) for (const level of [1, 2] as const) {
+    const { cards } = course(id), { s, lessons } = study(cards, 300, level)
+    assert.ok(lessons[0].length === 15 && lessons.flat().every(c => c.level! >= level), id)
+    assert.deepEqual(cards.filter(c => c.level! >= level && !s.memory[c.id]).map(c => c.id), [])
+  }
+})
+
+test('a skipped unit can still be practised, with its own words first', () => {
+  const s = e.newState(), { cards } = course('zh'), unit = cards.filter(c => c.topic === 'zh.essen')
+  for (let d = 0; d < 60; d++) for (const c of e.focusSession(s, unit, e.addDays(now, d))) {
+    if (!s.memory[c.id]) assert.ok((c.needs ?? []).every(n => s.memory[n]), c.id)
+    e.record(s, c, e.GOOD, e.addDays(now, d))
+  }
+  assert.deepEqual(unit.filter(c => !s.memory[c.id]).map(c => c.id), [])
+  const later = e.addDays(now, 900)
+  assert.ok(e.dueCards(s, unit, later).length > 0)
+  assert.equal(e.plannedSession(s, e.offered(s, cards), later).filter(c => c.level! < 2).length, 0, 'easy cards stay out of the daily lesson')
+})
+
+test('the level survives saving, and older saves start at the upper level', () => {
+  const s = e.newState(); s.settings.level = { it: 1, zh: 0 }
+  assert.deepEqual(e.parseState(JSON.stringify(s)).settings.level, { it: 1, zh: 0 })
+  const old = JSON.parse(JSON.stringify(s)); delete old.settings.level
+  assert.deepEqual(e.parseState(JSON.stringify(old)).settings.level, { it: 2, zh: 2 })
+  old.settings.level = { it: 7, zh: 'x' }
+  assert.deepEqual(e.parseState(JSON.stringify(old)).settings.level, { it: 2, zh: 2 })
 })
 
 test('courses keep separate daily limits', () => {

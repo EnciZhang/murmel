@@ -1,7 +1,7 @@
 import '@fontsource-variable/hanken-grotesk'
 import './style.css'
 import { $, $$, activeCards, course, esc, myDecks, persist, refreshDecks, root, store, t, topicName, uiLang } from './app.ts'
-import { langOf, type Topic } from './content.ts'
+import { langOf, type Level, type Topic } from './content.ts'
 import { decks, wireDecks } from './deckview.ts'
 import { parseDecks, removeDeck, saveDeck } from './decks.ts'
 import * as e from './engine.ts'
@@ -56,9 +56,9 @@ function home(): string {
   const plan = e.plannedSession(state, cards, now)
   const due = e.dueCards(state, cards, now).length
   const fresh = plan.filter(c => !state.memory[c.id]).length
-  const { id, badge, cards: own, topics } = course()
+  const { id, badge, topics } = course()
   // The unit a beginner course has reached: the one with the first card not seen yet.
-  const units = Object.keys(topics), at = id === 'de' ? undefined : own.find(c => !state.memory[c.id])?.topic
+  const units = Object.keys(topics), at = id === 'de' ? undefined : cards.find(c => c.step !== undefined && !state.memory[c.id])?.topic
   const light = lightNow(now, matchMedia('(prefers-color-scheme: dark)').matches)
   const h = now.getHours()
   const hello = x.hello[h < 5 ? 'night' : h < 11 ? 'morning' : h < 18 ? 'day' : 'evening']
@@ -107,7 +107,8 @@ function progress(): string {
   const { id, topics } = course(), beginner = id !== 'de'
   const all = [...Object.keys(topics), ...myDecks().map(d => `deck:${d.id}`)] as Topic[]
   const n = all.reduce((a, t) => a + (state.topics[t]?.n ?? 0), 0), ok = all.reduce((a, t) => a + (state.topics[t]?.ok ?? 0), 0)
-  const memory = activeCards().flatMap(c => state.memory[c.id] ?? [])
+  // Counts everything learned, also below the chosen level.
+  const memory = [...new Set([...course().cards, ...activeCards()])].flatMap(c => state.memory[c.id] ?? [])
   if (!beginner) all.sort((a, b) => Number(!state.topics[a]) - Number(!state.topics[b]) || e.topicScore(state, a) - e.topicScore(state, b))
   const rows = all.map(topicRow).join('')
   return `<main><h1>${x.progress}</h1>
@@ -126,12 +127,14 @@ function wireProgress(): void {
 
 // ---------- settings
 function settings(): string {
-  const { newPerDay, audio, slow, pinyin, ui, imported } = store.state.settings, now = course(), x = t()
+  const { newPerDay, audio, slow, pinyin, ui, level, imported } = store.state.settings, now = course(), x = t()
   return `<main><h1>${x.settings}</h1>
     ${account()}
     <h2>${x.learning}</h2>
     <section class="panel rows">
       <div class="row"><span>${x.course}<small>${OWN_NAMES[now.id]} ${now.level}</small></span><button id="course" class="small">${x.change}</button></div>
+      ${now.id === 'de' ? '' : `<label class="row"><span>${x.level}<small>${x.levelTip}</small></span>
+        <select id="level" class="wide">${x.levels.map((name, i) => `<option value="${i}" ${i === level[now.id as 'it' | 'zh'] ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`}
       <label class="row"><span>${x.appLanguage}${uiLang() === 'en' ? '' : '<small lang="en">App language</small>'}</span>
         <select id="ui" class="wide"><option value="course">${x.likeCourse}</option>${(Object.keys(OWN_NAMES) as UiLang[]).map(l => `<option value="${l}" ${l === ui ? 'selected' : ''}>${OWN_NAMES[l]}</option>`).join('')}</select></label>
       ${now.id === 'zh' ? `<label class="row switch"><span>${x.pinyin}<small>${x.pinyinTip}</small></span><input id="pinyin" type="checkbox" ${pinyin ? 'checked' : ''}><i></i></label>` : ''}
@@ -169,6 +172,8 @@ function wireSettings(): void {
   $<HTMLInputElement>('#slow').onchange = ev => { state.settings.slow = (ev.target as HTMLInputElement).checked; changed() }
   $('#course').onclick = switchCourse
   $<HTMLSelectElement>('#ui').onchange = ev => { state.settings.ui = (ev.target as HTMLSelectElement).value as UiLang | 'course'; changed(); show('settings') }
+  const level = root.querySelector<HTMLSelectElement>('#level')
+  if (level) level.onchange = () => { state.settings.level[course().id as 'it' | 'zh'] = Number(level.value) as Level; changed() }
   const pinyin = root.querySelector<HTMLInputElement>('#pinyin')
   if (pinyin) pinyin.onchange = () => { state.settings.pinyin = pinyin.checked; changed() }
   $('#fetch').onclick = async () => {

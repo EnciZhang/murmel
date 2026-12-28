@@ -9,8 +9,8 @@ const MAX_CARDS = 80
 
 const RULES: Record<string, string> = {
   de: 'German (level B1/B2). Write nouns with article and plural, for example "der Umzug, die Umzüge". Write verbs in the infinitive, and add the preposition they need, for example "sich kümmern um + Akk.". Use Swiss spelling: always "ss", never "ß".',
-  it: 'Italian (level A1/A2). Write nouns with their article, for example "il viaggio", "l’amica". Write verbs in the infinitive and adjectives in the masculine singular.',
-  zh: 'Chinese (level A1/A2). Write simplified characters only, without pinyin in "front".',
+  it: 'Italian (level upper A2, heading for B1). Write nouns with their article, for example "il viaggio", "l’amica". Write verbs in the infinitive and adjectives in the masculine singular.',
+  zh: 'Chinese (level upper A2, heading for B1). Write simplified characters only, without pinyin in "front".',
 }
 
 const SCHEMA = {

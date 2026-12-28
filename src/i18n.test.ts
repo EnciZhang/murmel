@@ -19,7 +19,7 @@ test('interface: every text exists in every language and is really translated', 
   for (const l of ['en', 'it', 'zh'] as UiLang[]) {
     const same = Object.entries(flat(TEXTS[l])).filter(([k, v]) => { assert.ok(v && !/undefined|\[object/.test(v), `${l} ${k}`); return v === de[k] }).map(([k]) => k)
     // Words that are the same in both languages, and pure numbers.
-    const fine = /^(backup|name|weekdays\.\d|percent\d|deckInfo\d|otherAccount\d)$/
+    const fine = /^(backup|name|weekdays\.\d|percent\d|levels\.1|deckInfo\d|otherAccount\d)$/
     assert.deepEqual(same.filter(k => !fine.test(k)), [], l)
   }
   assert.ok(Object.values(de).every(v => !v.includes('ß')))

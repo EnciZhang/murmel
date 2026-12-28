@@ -1,7 +1,7 @@
 // State and helpers shared by all screens.
 import { COURSES, type Card, type Course, type Lang, type Topic } from './content.ts'
 import { loadDecks, toFlip, type Deck } from './decks.ts'
-import type { State } from './engine.ts'
+import { offered, type State } from './engine.ts'
 import type { Sync } from './merge.ts'
 import { TEXTS, type Texts, type UiLang } from './i18n.ts'
 import { PINYIN, words } from './pinyin.ts'
@@ -28,9 +28,9 @@ export async function refreshDecks(): Promise<void> {
 export const course = (): Course => COURSES.find(c => c.id === store.state.settings.course)!
 /** Own decks belong to the course that was open when they were added. */
 export const myDecks = (): Deck[] => store.decks.filter(d => (d.course ?? 'de') === course().id)
-/** Everything a daily session can draw from: the course plus its active decks. */
+/** Everything a daily session can draw from: the course from the chosen level on, plus its active decks. */
 export const activeCards = (c: Course = course()): Card[] =>
-  [...c.cards, ...store.decks.filter(d => d.active && (d.course ?? 'de') === c.id).flatMap(toFlip)]
+  [...offered(store.state, c.cards), ...store.decks.filter(d => d.active && (d.course ?? 'de') === c.id).flatMap(toFlip)]
 export const cardsOf = (topic: Topic): Card[] => {
   const deck = store.decks.find(d => `deck:${d.id}` === topic)
   return deck ? toFlip(deck) : COURSES.flatMap(c => c.cards).filter(c => c.topic === topic)

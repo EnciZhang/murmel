@@ -1,6 +1,6 @@
 // Pure learning logic: no DOM and no storage, so it can be tested directly.
 import { createEmptyCard, fsrs, type Card as Memory, type Grade } from 'ts-fsrs'
-import type { Card, Lang, Topic } from './content.ts'
+import { langOf, type Card, type Lang, type Level, type Topic } from './content.ts'
 import type { UiLang } from './i18n.ts'
 import { pinyinOf, plainPinyin } from './pinyin.ts'
 
@@ -11,7 +11,7 @@ export interface State {
   memory: Record<string, StoredMemory>
   days: Record<string, Day>
   topics: Partial<Record<Topic, { n: number; ok: number }>>
-  settings: { newPerDay: number; audio: boolean; slow: boolean; course: Lang; pinyin: boolean; ui: UiLang | 'course'; imported: { count: number; through: string } | null }
+  settings: { newPerDay: number; audio: boolean; slow: boolean; course: Lang; pinyin: boolean; ui: UiLang | 'course'; level: { it: Level; zh: Level }; imported: { count: number; through: string } | null }
 }
 
 export const SESSION_SIZE = 15
@@ -24,7 +24,7 @@ const scheduler = fsrs({ enable_fuzz: true, enable_short_term: false, maximum_in
 
 export const newState = (): State => ({
   v: 1, memory: {}, days: {}, topics: {},
-  settings: { newPerDay: 15, audio: true, slow: false, course: 'de', pinyin: true, ui: 'course', imported: null },
+  settings: { newPerDay: 15, audio: true, slow: false, course: 'de', pinyin: true, ui: 'course', level: { it: 2, zh: 2 }, imported: null },
 })
 
 // ---------- dates (local calendar days)
@@ -71,6 +71,12 @@ export const topicScore = (s: State, t: Topic): number => {
 /** In a beginner course, new cards come from the next few in order. */
 const WINDOW = 20
 
+/** The level a course was started at. */
+const startLevel = (s: State, c: Card): Level => { const l = langOf(c.topic); return l === 'de' ? 0 : s.settings.level[l] }
+
+/** What the daily lesson may use: nothing from below the chosen level, not even as a review. */
+export const offered = (s: State, cards: Card[]): Card[] => cards.filter(c => (c.level ?? 0) >= startLevel(s, c))
+
 type Random = () => number
 const draw = <T,>(list: T[], random: Random): T => list[Math.floor(random() * list.length)]
 
@@ -78,6 +84,7 @@ const draw = <T,>(list: T[], random: Random): T => list[Math.floor(random() * li
  * New cards, drawn at random but not blindly: topics with more mistakes come up more often,
  * every topic still gets its turn, and exercise types are mixed.
  * Beginner courses go step by step, and a sentence waits until its words are known.
+ * Words of skipped levels count as known.
  */
 export function freshCards(s: State, cards: Card[], count: number, random: Random = Math.random): Card[] {
   const pool = new Map<Topic, Card[]>()
@@ -85,7 +92,7 @@ export function freshCards(s: State, cards: Card[], count: number, random: Rando
   let steps = 0
   for (const c of cards) {
     if (s.memory[c.id]) seen.set(c.topic, (seen.get(c.topic) ?? 0) + 1)
-    else if (c.needs?.some(id => !s.memory[id]) || (c.step !== undefined && ++steps > WINDOW)) continue
+    else if (c.needs?.some(id => !s.memory[id]) || c.assumes?.some(([id, level]) => !s.memory[id] && level >= startLevel(s, c)) || (c.step !== undefined && ++steps > WINDOW)) continue
     else if (pool.has(c.topic)) pool.get(c.topic)!.push(c)
     else pool.set(c.topic, [c])
   }
@@ -255,13 +262,14 @@ export function parseState(json: string): State {
     if (isObj(t)) s.topics[k as Topic] = { n: int(t.n), ok: int(t.ok) }
   }
   if (isObj(raw.settings)) {
-    const { newPerDay, audio, slow, course, pinyin, ui, imported } = raw.settings
+    const { newPerDay, audio, slow, course, pinyin, ui, level, imported } = raw.settings
     s.settings.newPerDay = int(newPerDay, 50)
     s.settings.audio = audio !== false
     s.settings.slow = slow === true
     s.settings.course = course === 'it' || course === 'zh' ? course : 'de'
     s.settings.pinyin = pinyin !== false
     s.settings.ui = ui === 'de' || ui === 'en' || ui === 'it' || ui === 'zh' ? ui : 'course'
+    if (isObj(level)) for (const l of ['it', 'zh'] as const) if (level[l] === 0 || level[l] === 1) s.settings.level[l] = level[l]
     if (isObj(imported) && isDay(imported.through)) s.settings.imported = { count: int(imported.count, 20000), through: imported.through }
   }
   return s

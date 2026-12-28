@@ -1,4 +1,4 @@
-// Italian A1-A2. Units are learned in this order. Format:
+// Italian A1-B1. Units are learned in this order. Format:
 //   # key | title in German | in English | in the course's language   starts a unit (the key must never change)
 //   = parola | meaning                    a word: introduced first, then asked
 //   > rule, and 01 T/P/O/S lines          as explained in grammar.ts
@@ -509,4 +509,408 @@ export const ITALIAN = `
 12 S | Mi fa male la schiena da una settimana. | My back has been hurting for a week.
 13 L | Deve prendere queste pillole due volte al giorno. | You have to take these pills twice a day. (formal)
 14 L | Sono stato male tutta la notte. | I felt ill all night.
+
+# racconti | Erzählen: zwei Vergangenheiten | Telling stories: two past tenses | Raccontare: due passati
+= all'improvviso | suddenly
+= succedere | to happen
+= accorgersi | to notice
+= dimenticare | to forget
+= perdere | to lose / to miss
+= rompere | to break
+= spaventarsi | to get frightened
+= il rumore | the noise
+= il furto | the theft
+= per fortuna | luckily
+= purtroppo | unfortunately
+= tornare | to go back / to return
+= appena | as soon as / just
+= alla fine | in the end
+> The imperfetto sets the scene, the passato prossimo moves the story on.
+01 T | Mentre {aspettavo} il treno, ho incontrato Paolo. | While I was waiting for the train, I met Paolo. | aspettare, io
+02 T | Dormivamo tutti quando {è suonato|ha suonato} il telefono. | We were all asleep when the phone rang. | suonare
+03 P | All'improvviso {è andata} via la luce. | Suddenly the power went out. | andava; andrà; ha andato
+04 P | Non ti ho chiamato perché non {avevo} il tuo numero. | I didn't call you because I didn't have your number. | ho avuto; avrei; avrò
+05 T | Ieri {ho perso} il treno per due minuti. | Yesterday I missed the train by two minutes. | perdere, io | perdere → perso. Also: prendere → preso, chiudere → chiuso.
+06 T | Chi {ha rotto} il bicchiere? | Who broke the glass? | rompere | rompere → rotto. Also: leggere → letto, scrivere → scritto.
+> sapevo = I knew, ho saputo = I found out. conoscevo = I knew (someone), ho conosciuto = I met.
+07 P | Ieri {ho saputo} che Marta si sposa. | Yesterday I found out that Marta is getting married. | sapevo; conoscevo; so
+08 P | Ci {siamo conosciuti} dieci anni fa. | We met ten years ago. | conoscevamo; abbiamo conosciuto; siamo saputi
+> With modal verbs, the auxiliary follows the main verb: sono dovuto andare, ho dovuto lavorare.
+09 P | Anna {è} dovuta tornare a casa. | Anna had to go back home. | ha; sta; aveva
+> The trapassato prossimo is one step further back: avevo + participle, ero + participle.
+10 T | Quando sono arrivata, il film {era} già cominciato. | When I arrived, the film had already started. | essere
+11 T | Non ho mangiato perché {avevo} già cenato. | I didn't eat because I had already had dinner. | avere, io
+12 P | Mi sono accorta che {avevo dimenticato} le chiavi. | I noticed that I had forgotten my keys. | avrò dimenticato; dimenticavo; ero dimenticata
+13 O | Appena / sono uscito / di casa, / ha cominciato / a piovere. | As soon as I left the house, it started to rain. | | appena = as soon as. Verbs of leaving and arriving take essere: sono uscito.
+14 O | Non / mi sono / accorto / di niente. | I didn't notice anything. | | accorgersi di = to notice something. It is reflexive, so it takes essere.
+15 S | Che cosa è successo? | What happened?
+16 S | Purtroppo ho perso il portafoglio. | Unfortunately I've lost my wallet.
+17 S | Per fortuna nessuno si è fatto male. | Luckily nobody got hurt.
+18 L | Mentre tornavo a casa ho sentito uno strano rumore. | On my way home I heard a strange noise.
+19 L | Alla fine siamo rimasti a casa perché pioveva. | In the end we stayed at home because it was raining.
+20 L | Il ladro era già scappato quando è arrivata la polizia. | The thief had already escaped when the police arrived.
+
+# pronomi | Pronomen kombinieren | Combining pronouns | Pronomi combinati
+= regalare | to give (as a present)
+= prestare | to lend
+= restituire | to give back
+= mandare | to send
+= spiegare | to explain
+= portare | to bring
+= il pacco | the parcel
+= la ricetta | the recipe
+= il regalo | the present
+= il favore | the favour
+= mancare | to be missing
+= bastare | to be enough
+= subito | immediately
+= volentieri | gladly
+> Two pronouns: mi, ti, ci, vi become me, te, ce, ve before lo, la, li, le, ne: me lo dai?
+01 P | Il libro? {Te lo} presto volentieri. | The book? I'll gladly lend it to you. | Ti lo; Lo ti; Te la
+02 P | Hai le foto? {Me le} mandi? | Do you have the photos? Will you send them to me? | Mi le; Me li; Le mi
+03 T | Non capisco questa parola. {Me la} spieghi? | I don't understand this word. Will you explain it to me? | mi + la
+> gli and le both become glie-, written as one word: glielo, gliela, glieli, gliele, gliene.
+04 P | Marco vuole la ricetta. {Gliela} mando oggi. | Marco wants the recipe. I'll send it to him today. | Gli la; Glielo; Le la
+05 T | Se vedi Anna, {glielo} dici tu? | If you see Anna, will you tell her (it)? | le + lo
+06 P | Quanti fiori hai dato a tua madre? {Gliene} ho dati dieci. | How many flowers did you give your mother? I gave her ten. | Glieli; Ne gli; Le ne
+> With an infinitive, pronouns can join its end: posso dirtelo or te lo posso dire.
+07 P | Devo {restituirglielo} entro lunedì. | I have to give it back to him by Monday. | restituire glielo; glielo restituirlo; restituirgli lo
+08 O | Puoi / portarmelo / domani? | Can you bring it to me tomorrow?
+> After avere, the participle agrees with lo, la, li, le: le ho viste.
+09 T | Le chiavi? Le ho {messe} sul tavolo. | The keys? I put them on the table. | mettere
+10 P | La torta? L'ho {mangiata} tutta io. | The cake? I ate all of it. | mangiato; mangiate; mangiati
+> ci replaces a place or "about it": ci vado, ci penso. ne replaces "of it": ne parliamo, ne ho bisogno.
+11 P | Vai spesso a Lugano? Sì, {ci} vado ogni mese. | Do you often go to Lugano? Yes, I go there every month. | ne; lo; la
+12 P | È un problema serio, {ne} parliamo domani. | It's a serious problem, let's talk about it tomorrow. | ci; lo; gli
+13 P | Non ti preoccupare, {ci} penso io. | Don't worry, I'll take care of it. | ne; lo; mi
+> mancare and bastare work like piacere: mi manchi means "I miss you" (you are missing to me).
+14 P | Mi {manchi} molto. | I miss you a lot. (informal) | manco; manca; mancano
+15 T | Ti {bastano} venti franchi? | Are twenty francs enough for you? | bastare
+16 S | Mi puoi fare un favore? | Can you do me a favour?
+17 S | Te lo spiego subito. | I'll explain it to you right away.
+18 L | Il pacco non è ancora arrivato, ve lo porto domani. | The parcel hasn't arrived yet, I'll bring it to you tomorrow.
+19 L | Gliel'ho già detto tre volte. | I've already told him three times.
+20 L | Che bel regalo! Chi te l'ha fatto? | What a lovely present! Who gave it to you?
+
+# desideri | Wünsche & Höflichkeit | Wishes & polite requests | Desideri e cortesia
+= il desiderio | the wish
+= il sogno | the dream
+= preferire | to prefer
+= proporre | to suggest
+= accettare | to accept
+= rifiutare | to turn down
+= disturbare | to disturb
+= essere d'accordo | to agree
+= l'invito | the invitation
+= l'impegno | the commitment / appointment
+= rimandare | to postpone
+= magari | maybe / if only
+= invece | instead
+= piuttosto | rather
+> The conditional means "would": parlerei, parleresti, parlerebbe, parleremmo, parlereste, parlerebbero.
+01 T | Mi {piacerebbe} vivere al mare. | I'd like to live by the sea. | piacere
+02 T | {Preferirei} restare a casa stasera. | I'd prefer to stay at home tonight. | preferire, io
+03 T | Al tuo posto {accetterei} l'offerta. | In your place, I'd accept the offer. | accettare, io
+> Verbs that are irregular in the future are irregular here too: sarei, avrei, farei, andrei, potrei, vorrei.
+04 T | {Potrebbe} aiutarmi, per favore? | Could you help me, please? (formal) | potere
+05 T | Ragazzi, {avreste} un minuto? | Guys, would you have a minute? | avere, voi
+06 P | {Sarebbe} meglio rimandare la riunione. | It would be better to postpone the meeting. | Sarà; Fosse; Avrebbe
+07 P | Che cosa {faresti} con un milione di franchi? | What would you do with a million francs? | farai; facessi; faresi
+08 P | Noi {andremmo} volentieri a teatro. | We'd gladly go to the theatre. | andremo; andiamo; andassimo | One m or two: andremo = we will go, andremmo = we would go.
+> avrei / sarei + participle: something that would have happened but didn't.
+09 P | {Avrei voluto} venire, ma ero malato. | I would have liked to come, but I was ill. | Vorrei; Volevo avere; Avessi voluto
+10 T | {Sarei} venuta, ma ho perso l'autobus. | I would have come, but I missed the bus. | essere, io
+11 O | Ti / andrebbe / di mangiare / una pizza / stasera? | Would you feel like having a pizza tonight? | | ti andrebbe di + infinitive = would you feel like doing something.
+12 O | Scusi, / le / dispiacerebbe / aprire / la finestra? | Excuse me, would you mind opening the window? | | le dispiacerebbe + infinitive = a very polite request, "would you mind".
+13 P | Grazie per l'invito, ma ho già un {impegno}. | Thanks for the invitation, but I already have something on. | favore; desiderio; regalo | avere un impegno = to have something on already.
+14 P | Non mi va di uscire, {piuttosto} guardiamo un film. | I don't feel like going out, let's watch a film instead. | purtroppo; volentieri; appena | piuttosto = rather, instead. purtroppo = unfortunately.
+15 S | Potrei parlare con il direttore? | Could I speak to the manager?
+16 S | Mi dispiace, stasera non posso. | I'm sorry, I can't tonight.
+17 S | Sono d'accordo con te. | I agree with you.
+18 L | Che ne diresti di fare una passeggiata? | How about going for a walk?
+19 L | Scusi se la disturbo, avrei una domanda. | Sorry to disturb you, I have a question.
+20 L | Magari potessi venire anch'io! | If only I could come too!
+
+# istruzioni | Anleitungen & Ratschläge | Instructions & advice | Istruzioni e consigli
+= girare | to turn
+= attraversare | to cross
+= l'incrocio | the crossroads
+= il semaforo | the traffic light
+= tagliare | to cut
+= mescolare | to stir / to mix
+= aggiungere | to add
+= il forno | the oven
+= la pentola | the pot
+= la padella | the frying pan
+= spegnere | to switch off
+= accendere | to switch on
+= evitare | to avoid
+= bisogna | it is necessary to
+> The formal imperative (Lei): -are → -i (giri!), -ere and -ire → -a (prenda!, senta!).
+01 T | Signora, {giri} a destra al semaforo. | Madam, turn right at the traffic light. | girare, Lei
+02 T | {Prenda} la seconda strada a sinistra. | Take the second street on the left. (formal) | prendere, Lei
+03 P | {Scusi}, sa dov'è la posta? | Excuse me, do you know where the post office is? (formal) | Scusa; Scusate; Scusare
+04 P | {Vada} sempre dritto fino all'incrocio. | Go straight on as far as the crossroads. (formal) | Va'; Vai; Andate
+> With tu, short irregular forms: di', fa', da', sta', va'. Pronouns join the end: dimmi, fammi, dammi.
+05 P | {Dimmi} la verità! | Tell me the truth! | Mi di'; Dirmi; Mi dica
+06 T | {Dammi} una mano, per favore. | Give me a hand, please. | dare + mi
+07 P | {Fammi} vedere la foto! | Show me the photo! | Mi fai; Farmi; Mi faccia
+> With tu, pronouns follow the verb: chiamalo! With Lei, they come first: lo chiami!
+08 T | Il latte è finito. {Compralo} tu! | We're out of milk. You buy some (it)! | comprare + lo, tu
+09 P | Prego, {si accomodi}. | Please, have a seat. (formal) | accomodati; accomodarsi; accomodatevi
+10 P | Non {ti preoccupare}! | Don't worry! (informal) | si preoccupi; preoccupati; ti preoccupi | After non, tu takes the infinitive. The pronoun can stand before or after: non ti preoccupare, non preoccuparti.
+> The impersonal si means "you" or "one": si mangia bene. With a plural noun, the verb is plural too: si vendono libri.
+11 T | Come {si dice} questa parola in italiano? | How do you say this word in Italian? | si + dire
+12 P | In questa regione si {producono} vini ottimi. | Excellent wines are made in this region. | produce; prodotti; producano
+13 P | {Bisogna} arrivare in tempo. | You have to arrive on time. | Devi di; Serve di; Ha bisogno | bisogna + infinitive = it is necessary to. It never changes its form.
+14 O | Taglia / le cipolle / e / mettile / in padella. | Cut the onions and put them in the pan. | | With tu, le joins the end of the verb: metti + le = mettile.
+15 O | Aggiungi / il sale / quando / l'acqua / bolle. | Add the salt when the water boils. | | The tu form of -ere and -ire verbs ends in -i: aggiungi!
+16 S | Spegni la luce, per favore. | Switch off the light, please.
+17 S | Mi sa dire dov'è la fermata? | Can you tell me where the stop is? (formal)
+18 L | Attraversi la piazza e poi giri a sinistra. | Cross the square and then turn left.
+19 L | Mescola bene e lascia riposare per un'ora. | Mix well and leave to rest for an hour.
+20 L | Per dimagrire bisogna evitare i dolci. | To lose weight you have to avoid sweets.
+
+# relativi | Sätze verbinden: che & cui | Linking sentences: che & cui | Collegare: che e cui
+= il motivo | the reason
+= il vicino | the neighbour
+= la persona | the person
+= il paese | the village / the country
+= fidarsi | to trust
+= somigliare | to resemble
+= crescere | to grow up
+= conoscere | to know (a person)
+= gentile | kind
+= antipatico | unpleasant
+= però | however
+= quindi | so / therefore
+= anche se | even though
+= nonostante | despite
+> che is "who, which, that" as subject or object: la donna che parla, il libro che leggo. It can never be left out.
+01 P | Il film {che} abbiamo visto era bellissimo. | The film we saw was wonderful. | cui; chi; quale
+02 P | La ragazza {che} abita qui è spagnola. | The girl who lives here is Spanish. | chi; cui; la quale che
+> After a preposition, use cui: a cui, con cui, di cui, in cui.
+03 T | La collega con {cui} lavoro è di Milano. | The colleague I work with is from Milan. | with whom = con ...
+04 P | È un amico {di cui} mi fido. | He's a friend I trust. | che; a cui; con cui | fidarsi di + person → di cui.
+05 P | Il paese {in cui} sono cresciuta è piccolo. | The village I grew up in is small. | che; di cui; a cui
+06 P | La persona {a cui} ho scritto non risponde. | The person I wrote to isn't answering. | che; da cui; chi
+> chi without a noun means "whoever, those who", with a singular verb. quello che means "what".
+07 P | {Chi} dorme non piglia pesci. | The early bird catches the worm. (literally: those who sleep catch no fish) | Che; Cui; Quale
+08 P | Non capisco {quello che} dici. | I don't understand what you're saying. | che; cui; chi
+09 T | Fai {quello|ciò} che vuoi. | Do what you want. | what = ... che
+10 O | Il motivo / per cui / ti scrivo / è semplice. | The reason I'm writing to you is simple. | | il motivo per cui = the reason why.
+11 O | Ho trovato / l'appartamento / che / cercavo. | I've found the flat I was looking for. | | l'appartamento is the object of cercavo, so che.
+> anche se + normal verb (even though), nonostante + noun (despite), quindi (so), però (however).
+12 P | Siamo usciti {anche se} pioveva. | We went out even though it was raining. | nonostante; quindi; affinché
+13 P | {Nonostante} il freddo, abbiamo fatto una passeggiata. | Despite the cold, we went for a walk. | Anche se; Però; Quindi
+14 P | Ero stanca, {quindi} sono andata a letto. | I was tired, so I went to bed. | anche se; perché; però
+15 S | È la persona più gentile che conosco. | He's the kindest person I know.
+16 S | Non è quello che volevo. | That's not what I wanted.
+17 S | Mio fratello somiglia a nostro padre. | My brother looks like our father.
+18 L | Il vicino con cui ho litigato si è trasferito. | The neighbour I argued with has moved away.
+19 L | C'è qualcosa di cui vorrei parlarti. | There's something I'd like to talk to you about.
+20 L | È simpatico, però parla troppo. | He's nice, but he talks too much.
+
+# opinioni | Meinung sagen: Congiuntivo | Giving opinions: the subjunctive | Opinioni: il congiuntivo
+= secondo me | in my opinion
+= sembrare | to seem
+= credere | to believe
+= dubitare | to doubt
+= il dubbio | the doubt
+= avere ragione | to be right
+= avere torto | to be wrong
+= la verità | the truth
+= possibile | possible
+= importante | important
+= la discussione | the discussion
+= convincere | to convince
+= affinché | so that
+= prima che | before (someone does something)
+> After penso che, credo che, mi sembra che and spero che, the verb is in the subjunctive: sia, abbia, faccia, vada, possa.
+01 T | Penso che Luca {sia} malato. | I think Luca is ill. | essere
+02 T | Credo che Anna {abbia} ragione. | I believe Anna is right. | avere
+03 T | Spero che tu {possa} venire. | I hope you can come. | potere
+04 P | Mi sembra che il ristorante {chiuda} alle dieci. | I think the restaurant closes at ten. | chiude; chiudi; chiudere
+> Regular: -are → parli, parli, parli, parliamo, parliate, parlino. -ere and -ire → prenda, prendano; dorma, dormano.
+05 P | Credo che i bambini {dormano} già. | I think the children are already asleep. | dormono; dormino; dorme
+06 T | Non penso che loro {parlino} tedesco. | I don't think they speak German. | parlare
+> Facts take the normal form: so che, è vero che, secondo me.
+07 P | Secondo me {è} una buona idea. | In my opinion it's a good idea. | sia; fosse; essere
+08 P | So che Marco {lavora} in banca. | I know that Marco works in a bank. | lavori; lavorino; lavorasse
+> With the same person in both parts, use di + infinitive: penso di partire.
+09 P | Penso {di partire} domani. | I'm thinking of leaving tomorrow. | che parto; partire; a partire
+> è importante che, è possibile che, voglio che, prima che and affinché also take the subjunctive.
+10 T | È importante che voi {siate} puntuali. | It's important that you are punctual. | essere, voi
+11 T | Voglio che tu mi {dica} la verità. | I want you to tell me the truth. | dire
+12 P | Andiamo via prima che {arrivi} il capo. | Let's leave before the boss arrives. | arriva; arriverà; arrivare
+> For something in the past: abbia or sia + participle.
+13 P | Credo che {siano} già partiti. | I think they've already left. | sono; abbiano; erano
+14 O | Non / sono sicura / che / sia / vero. | I'm not sure it's true. | | non sono sicuro che + subjunctive, because it is not a fact.
+15 O | Mi sembra / che / tu / abbia / torto. | I think you're wrong. | | mi sembra che + subjunctive. avere torto = to be wrong.
+16 S | Non credo che sia una buona idea. | I don't think it's a good idea.
+17 S | Hai ragione, mi hai convinto. | You're right, you've convinced me.
+18 L | Può darsi che domani nevichi. | It may snow tomorrow.
+19 L | Dubito che riescano a finire in tempo. | I doubt they'll manage to finish in time.
+20 L | Senza dubbio è stata una discussione utile. | It was a useful discussion without a doubt.
+
+# carriera | Beruf & Bewerbung | Work & job applications | Lavoro e carriera
+= il colloquio | the interview
+= lo stipendio | the salary
+= assumere | to hire
+= licenziare | to dismiss
+= dare le dimissioni | to resign
+= il contratto | the contract
+= la riunione | the meeting
+= la scadenza | the deadline
+= l'azienda | the company
+= il collega | the colleague
+= gli straordinari | the overtime
+= gestire | to manage
+= occuparsi di | to be in charge of
+= raggiungere | to reach / to achieve
+> Many verbs need a fixed preposition: occuparsi di, riuscire a, cominciare a, finire di, smettere di.
+01 P | Mi occupo {di} marketing. | I'm in charge of marketing. | a; con; per
+02 P | Non riesco {a} finire entro oggi. | I can't manage to finish by today. | di; per; da
+03 P | Ho smesso {di} lavorare la domenica. | I've stopped working on Sundays. | a; da; per
+04 P | Tra poco comincio {a} cercare un altro lavoro. | I'll soon start looking for another job. | di; per; da
+> da + present: still going on. per + past: finished. tra / fra: in the future.
+05 P | Lavoro in questa azienda {da} cinque anni. | I've been working at this company for five years. | per; fa; tra
+06 P | Ho lavorato a Ginevra {per} due anni. | I worked in Geneva for two years. | da; tra; fa
+07 P | Il contratto scade {tra} tre mesi. | The contract expires in three months. | da; fa; per
+> The passive: essere + participle, and da for the person who does it. venire is also possible: viene pagato.
+08 T | La decisione è stata {presa} dal direttore. | The decision was taken by the director. | prendere
+09 P | Marta {è stata assunta} la settimana scorsa. | Marta was hired last week. | ha assunta; è stato assunto; ha stata assunta
+10 P | Gli straordinari {vengono} pagati. | Overtime is paid. | hanno; viene; stanno
+> stare per + infinitive: to be about to do something.
+11 T | Sto {per} uscire, ti richiamo dopo. | I'm about to go out, I'll call you back later. | about to
+12 O | La riunione / è stata / rimandata / a giovedì. | The meeting has been postponed to Thursday. | | The passive in the past: è stata + participle, which agrees with la riunione.
+13 O | Ha dato / le dimissioni / dopo solo / tre mesi. | She resigned after only three months. | | dare le dimissioni = to resign, always plural.
+14 P | Dobbiamo rispettare la {scadenza}. | We have to meet the deadline. | riunione; stipendio; carriera | rispettare una scadenza = to meet a deadline.
+15 S | Domani ho un colloquio di lavoro. | I have a job interview tomorrow.
+16 S | Di che cosa si occupa? | What do you do for work? (formal)
+17 S | Vorrei parlare del mio stipendio. | I'd like to talk about my salary.
+18 L | Ha già esperienza in questo settore? | Do you already have experience in this field? (formal)
+19 L | I colleghi sono simpatici, ma lo stipendio è basso. | The colleagues are nice, but the salary is low.
+20 L | Abbiamo raggiunto tutti gli obiettivi dell'anno. | We've achieved all our goals for the year.
+
+# quartiere | Wohnen & Reklamieren | Housing & complaints | Casa, quartiere e reclami
+= traslocare | to move house
+= il padrone di casa | the landlord
+= l'inquilino | the tenant
+= il piano | the floor / storey
+= l'ascensore | the lift
+= il riscaldamento | the heating
+= il rubinetto | the tap
+= guasto | out of order
+= riparare | to repair
+= l'idraulico | the plumber
+= lamentarsi | to complain
+= funzionare | to work (of a machine)
+= il rimborso | the refund
+= la ricevuta | the receipt
+> stesso, qualche, alcuni, ogni: qualche and ogni are always followed by the singular.
+01 P | Ho visto {qualche} appartamento interessante. | I've seen a few interesting flats. | alcuni; alcune; qualcuno
+02 P | {Alcuni} vicini si sono lamentati. | Some neighbours have complained. | Qualche; Ogni; Qualcuno
+03 T | {Ogni} appartamento ha una cantina. | Every flat has a cellar. | every
+> nessuno, niente and neanche come after a verb with non. Before the verb, non is dropped.
+04 P | Non funziona {niente} in questa casa! | Nothing works in this house! | neanche; ogni; nessuno
+05 P | {Nessuno} ha pulito le scale. | Nobody has cleaned the stairs. | Non nessuno; Alcuno; Niente
+06 P | Non ho {neanche} un balcone. | I don't even have a balcony. | anche; niente; nessuno
+> fare + infinitive: to have something done.
+07 T | Devo far {riparare} il rubinetto. | I have to get the tap repaired. | to repair
+08 P | Abbiamo {fatto} imbiancare le pareti. | We've had the walls painted. | stato; dato; messo
+> ci vuole + singular, ci vogliono + plural: it takes (time). ci metto: it takes me.
+09 P | {Ci vogliono} due ore per montare l'armadio. | It takes two hours to put the wardrobe together. | Ci vuole; Ci mettono; Vogliono
+10 P | {Ci metto} dieci minuti a piedi. | It takes me ten minutes on foot. | Ci vuole; Ci vado; Mi metto
+11 O | Il riscaldamento / non / funziona / da / tre giorni. | The heating hasn't worked for three days. | | da + present, because the heating is still not working.
+12 O | Abito / al terzo / piano / senza / ascensore. | I live on the third floor without a lift. | | al terzo piano = on the third floor.
+13 S | Vorrei un rimborso, ecco la ricevuta. | I'd like a refund, here's the receipt.
+14 S | L'ascensore è guasto di nuovo. | The lift is out of order again.
+15 S | Quando può passare l'idraulico? | When can the plumber come by?
+16 P | Il prodotto che ho comprato è {difettoso}. | The product I bought is faulty. | gustoso; noioso; costoso | difettoso = faulty. costoso = expensive, noioso = boring, gustoso = tasty.
+17 L | Traslochiamo alla fine del mese. | We're moving at the end of the month.
+18 L | Il padrone di casa non risponde alle mie lettere. | The landlord doesn't answer my letters.
+19 L | I vicini del piano di sopra fanno troppo rumore. | The neighbours upstairs make too much noise.
+20 L | Le spese sono comprese nell'affitto? | Are the extra costs included in the rent?
+
+# emozioni | Gefühle & Beziehungen | Feelings & relationships | Emozioni e rapporti
+= arrabbiarsi | to get angry
+= innamorarsi | to fall in love
+= litigare | to argue
+= fare pace | to make up
+= vergognarsi | to be ashamed
+= preoccupato | worried
+= geloso | jealous
+= deluso | disappointed
+= orgoglioso | proud
+= la paura | the fear
+= la fiducia | the trust
+= sopportare | to put up with / to stand
+= sentirsi | to feel
+= il carattere | the character
+> Reflexive verbs always take essere: mi sono arrabbiata, ci siamo divertiti.
+01 T | Ieri Laura si {è} arrabbiata con me. | Yesterday Laura got angry with me. | essere
+02 T | Ci siamo {divertiti|divertite} molto alla festa. | We had a lot of fun at the party. | divertirsi, noi
+03 P | Si {sono innamorati} a Venezia. | They fell in love in Venice. | hanno innamorato; è innamorato; sono innamorato
+> avere paura di, avere voglia di, avere bisogno di: all with di.
+04 P | Ho paura {di} volare. | I'm afraid of flying. | con; da; per
+05 P | Non ho voglia {di} litigare. | I don't feel like arguing. | a; per; che
+06 T | Abbiamo {bisogno} di una pausa. | We need a break. | need
+> Feelings with a noun or verb: fiero di, contento di, stufo di, geloso di.
+07 P | Sono molto orgogliosa {di} te. | I'm very proud of you. | con; a; da
+08 P | Sono stufo {di} aspettare. | I'm fed up with waiting. | a; da; per
+> rendere + adjective: to make someone feel something. fare + verb: to make someone do something.
+09 P | Questa notizia mi {rende} felice. | This news makes me happy. | sta; dà; mette
+10 P | Quel film mi ha {fatto} piangere. | That film made me cry. | reso; dato; messo
+> andare d'accordo con: to get on with. farcela: to manage, to make it.
+11 P | Vado {d'accordo} con mia suocera. | I get on with my mother-in-law. | in accordo; bene accordo; di accordo
+12 T | Non ce la {faccio} più! | I can't take it any more! | fare, io
+13 O | Hanno litigato, / ma poi / hanno fatto / pace. | They argued, but then they made up. | | fare pace = to make up after an argument.
+14 O | Non / sopporto / le persone / che / si lamentano. | I can't stand people who complain. | | sopportare takes a direct object. lamentarsi = to complain.
+15 S | Non ti arrabbiare, era uno scherzo! | Don't get angry, it was a joke!
+16 S | Mi sento molto meglio oggi. | I feel much better today.
+17 S | Sono un po' preoccupata per lui. | I'm a bit worried about him.
+18 L | È rimasto deluso dal risultato. | He was disappointed by the result.
+19 L | Ha un carattere difficile, ma è una brava persona. | He has a difficult character, but he's a good person.
+20 L | La fiducia è la cosa più importante in un'amicizia. | Trust is the most important thing in a friendship.
+
+# ipotesi | Wenn … wäre: Bedingungen | What if: conditions | Ipotesi: se fossi
+= l'ambiente | the environment
+= inquinare | to pollute
+= risparmiare | to save (money, energy)
+= i rifiuti | the waste
+= la notizia | the news item
+= il giornale | the newspaper
+= la società | the society
+= il futuro | the future
+= aumentare | to increase
+= diminuire | to decrease
+= la soluzione | the solution
+= scegliere | to choose
+= vincere | to win
+= altrimenti | otherwise
+> Real condition: se + present or future. Se piove, resto a casa.
+01 T | Se {avrò} tempo, ti aiuterò. | If I have time, I'll help you. | avere, io (future)
+02 P | Se {vuoi}, possiamo prendere il treno. | If you want, we can take the train. | vorresti; volessi; voleva
+> Imagined: se + imperfect subjunctive, then the conditional. Se avessi tempo, verrei.
+03 T | Se {fossi} ricca, viaggerei tutto l'anno. | If I were rich, I'd travel all year. | essere, io
+04 T | Se {avessi} più tempo, leggerei di più. | If I had more time, I'd read more. | avere, io
+05 P | Se vincessi alla lotteria, {comprerei} una casa. | If I won the lottery, I'd buy a house. | comprerò; comprassi; compravo
+06 P | Se {potessi}, cambierei lavoro. | If I could, I'd change jobs. | potrei; posso; potevo
+07 P | Che cosa faresti se {perdessi} il passaporto? | What would you do if you lost your passport? | perderesti; perdi; perderai
+> Regular: parlassi, parlassi, parlasse, parlassimo, parlaste, parlassero. Never use the conditional right after se.
+08 T | Se tutti {prendessero} il treno, l'aria sarebbe più pulita. | If everyone took the train, the air would be cleaner. | prendere, loro
+09 P | Se io {fossi} in te, accetterei. | If I were you, I'd accept. | sarei; ero; sia
+10 O | Se / abitassimo / più vicino, / ci vedremmo / più spesso. | If we lived closer, we'd see each other more often.
+11 O | Dobbiamo / trovare / una soluzione, / altrimenti / sarà / troppo tardi. | We have to find a solution, otherwise it will be too late. | | altrimenti = otherwise, or else.
+> qualcosa di + adjective, niente di + adjective: qualcosa di nuovo.
+12 P | C'è qualcosa {di} interessante sul giornale? | Is there anything interesting in the newspaper? | da; che; a
+13 P | I prezzi {sono aumentati} molto quest'anno. | Prices have gone up a lot this year. | hanno aumentato; aumentassero; aumentare | Without an object, aumentare takes essere: i prezzi sono aumentati.
+14 P | Bisogna {risparmiare} energia. | We have to save energy. | inquinare; aumentare; vincere | risparmiare = to save money or energy. inquinare = to pollute.
+15 S | Se fossi in te, non lo farei. | If I were you, I wouldn't do it.
+16 S | Dipende dal tempo. | It depends on the weather.
+17 S | Che cosa ne pensi? | What do you think about it?
+18 L | Se me l'avessi detto prima, ti avrei aiutato. | If you had told me earlier, I would have helped you.
+19 L | Le auto inquinano l'aria delle grandi città. | Cars pollute the air in big cities.
+20 L | Secondo il giornale, il numero dei disoccupati è diminuito. | According to the newspaper, the number of unemployed has gone down.
 `
