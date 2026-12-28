@@ -67,18 +67,16 @@ async function explain(err: unknown): Promise<string> {
 }
 
 async function read(file: File): Promise<Parsed> {
-  const { ImportError, parseAnki, parseText } = await import('./importer.ts')
+  const { ImportError, decodeText, parseAnki, parseText } = await import('./importer.ts')
   const name = file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ')
   const bytes = new Uint8Array(await file.arrayBuffer())
+  if (file.type.startsWith('image/')) throw new ImportError('photo')
   if (/\.xlsx?$/i.test(file.name)) throw new ImportError('excel')
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) return parseAnki(bytes, name, async () => {
     const [sql, wasm] = await Promise.all([import('sql.js'), import('sql.js/dist/sql-wasm.wasm?url')])
     return sql.default({ locateFile: () => wasm.default })
   })
-  // Excel on Windows often saves CSV files in the older Windows encoding.
-  let text: string
-  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { text = new TextDecoder('windows-1252').decode(bytes) }
-  return parseText(text, name)
+  return parseText(decodeText(bytes), name)
 }
 
 function pasteView(show: () => void): void {

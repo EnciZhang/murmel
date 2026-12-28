@@ -67,6 +67,18 @@ export function toCards(g: NoteGroup, front: number, back: number, both: boolean
 }
 
 // ---------- text files
+/** The text of a file. Pictures and other files without text are refused, as they would become thousands of senseless cards. */
+export function decodeText(bytes: Uint8Array): string {
+  const head = String.fromCharCode(...bytes.subarray(0, 12))
+  if (/^(\xff\xd8\xff|\x89PNG|GIF8|RIFF[^]{4}WEBP|[^]{4}ftyp(hei|hev|mif1|msf1|avif))/.test(head)) throw new ImportError('photo')
+  // Excel's "Unicode text" is UTF-16.
+  const utf16 = head.startsWith('\xff\xfe') ? 'utf-16le' : head.startsWith('\xfe\xff') ? 'utf-16be' : ''
+  if (!utf16 && (head.startsWith('%PDF') || bytes.includes(0))) throw new ImportError('notText')
+  if (utf16) return new TextDecoder(utf16).decode(bytes)
+  // Excel on Windows often saves CSV files in the older Windows encoding.
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { return new TextDecoder('windows-1252').decode(bytes) }
+}
+
 export function parseText(raw: string, name: string): Parsed {
   let text = raw.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n')
   let sep = ''

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { strToU8, zipSync } from 'fflate'
 import initSql from 'sql.js'
 import { zstdCompressSync } from 'node:zlib'
-import { ImportError, parseAnki, parseText, toCards, toSide } from './importer.ts'
+import { decodeText, ImportError, parseAnki, parseText, toCards, toSide } from './importer.ts'
 
 const sql = () => initSql()
 const bytes = (s: string) => strToU8(s)
@@ -24,6 +24,18 @@ test('text: separators are detected, quotes and Anki headers understood', () => 
   assert.deepEqual(notes('\ufeffHaus\thouse\n\n'), [['Haus', 'house']])
   assert.throws(() => parseText('nur eine Spalte\nnoch eine', 'x'), ImportError)
   assert.throws(() => parseText('', 'x'), ImportError)
+})
+
+test('files: photos and other files without text are refused, every text encoding is read', () => {
+  const problem = (b: number[] | Uint8Array) => { try { decodeText(Uint8Array.from(b)); return 'read' } catch (err) { return (err as ImportError).problem } }
+  assert.equal(problem([0xff, 0xd8, 0xff, 0xe1, 1, 2]), 'photo') // JPEG
+  assert.equal(problem([0x89, 0x50, 0x4e, 0x47, 13, 10]), 'photo') // PNG
+  assert.equal(problem(bytes('\0\0\0\x24ftypheic')), 'photo') // iPhone
+  assert.equal(problem(bytes('%PDF-1.7 a;b')), 'notText')
+  assert.equal(problem(bytes('a;b\0c')), 'notText')
+  assert.equal(decodeText(bytes('Zürich; 苏黎世')), 'Zürich; 苏黎世')
+  assert.equal(decodeText(Uint8Array.from([0x5a, 0xfc, 0x72, 0x69, 0x63, 0x68])), 'Zürich') // Windows
+  assert.equal(decodeText(Uint8Array.from([0xff, 0xfe, 0x5a, 0, 0xfc, 0])), 'Zü') // UTF-16
 })
 
 test('cards: both directions, extra media, empty notes skipped', () => {

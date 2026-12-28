@@ -94,6 +94,8 @@ const de = {
     columns: 'Ich brauche zwei Spalten: Vorderseite und Rückseite, getrennt durch Tab, Strichpunkt oder Komma.',
     zip: 'Diese Datei lässt sich nicht öffnen. Ist es ein Anki-Export (.apkg)?',
     noDeck: 'In dieser Datei ist kein Anki-Stapel.', empty: 'Dieser Stapel enthält keine Karten.',
+    photo: 'Fotos kann ich noch nicht lesen. Wähle einen Anki-Stapel (.apkg) oder eine Tabelle (.csv).',
+    notText: 'In dieser Datei ist kein lesbarer Text. Wähle einen Anki-Stapel (.apkg) oder eine Tabelle (.csv).',
     excel: 'Excel-Dateien kann ich nicht direkt lesen. Speichere die Tabelle in Excel als CSV.',
   },
   name: 'Name', myCards: 'Meine Karten', pasteTip: 'Eine Karte pro Zeile. Vorder- und Rückseite mit Strichpunkt, Komma oder Tab trennen.', preview: 'Vorschau',
@@ -169,6 +171,7 @@ const en: Texts = {
   importErrors: {
     columns: 'I need two columns: front and back, separated by tab, semicolon or comma.', zip: 'This file cannot be opened. Is it an Anki export (.apkg)?',
     noDeck: 'There is no Anki deck in this file.', empty: 'This deck has no cards.', excel: 'I cannot read Excel files directly. Save the table as CSV in Excel.',
+    photo: 'I cannot read photos yet. Choose an Anki deck (.apkg) or a table (.csv).', notText: 'There is no readable text in this file. Choose an Anki deck (.apkg) or a table (.csv).',
   },
   name: 'Name', myCards: 'My cards', pasteTip: 'One card per line. Separate front and back with a semicolon, comma or tab.', preview: 'Preview',
   checkImport: 'Check import', cloze: 'Gap texts: every gap becomes a card.', front: 'Front', backSide: 'Back', both: 'Also ask the other way round',
@@ -239,6 +242,7 @@ const it: Texts = {
   importErrors: {
     columns: 'Servono due colonne: fronte e retro, separate da tabulazione, punto e virgola o virgola.', zip: 'Non è possibile aprire questo file. È un’esportazione di Anki (.apkg)?',
     noDeck: 'In questo file non c’è nessun mazzo di Anki.', empty: 'Questo mazzo non contiene carte.', excel: 'Non posso leggere direttamente i file Excel. Salva la tabella come CSV in Excel.',
+    photo: 'Non posso ancora leggere le foto. Scegli un mazzo di Anki (.apkg) o una tabella (.csv).', notText: 'In questo file non c’è testo leggibile. Scegli un mazzo di Anki (.apkg) o una tabella (.csv).',
   },
   name: 'Nome', myCards: 'Le mie carte', pasteTip: 'Una carta per riga. Separa fronte e retro con punto e virgola, virgola o tabulazione.', preview: 'Anteprima',
   checkImport: 'Controlla l’importazione', cloze: 'Testi con spazi vuoti: ogni spazio diventa una carta.', front: 'Fronte', backSide: 'Retro', both: 'Chiedi anche al contrario',
@@ -309,6 +313,7 @@ const zh: Texts = {
   importErrors: {
     columns: '需要两列：正面和背面，用制表符、分号或逗号分开。', zip: '无法打开这个文件。它是 Anki 导出的文件（.apkg）吗？',
     noDeck: '这个文件里没有 Anki 卡组。', empty: '这个卡组里没有卡片。', excel: '无法直接读取 Excel 文件。请在 Excel 中把表格保存为 CSV。',
+    photo: '目前还不能读取照片。请选择 Anki 卡组（.apkg）或表格（.csv）。', notText: '这个文件里没有可读取的文字。请选择 Anki 卡组（.apkg）或表格（.csv）。',
   },
   name: '名称', myCards: '我的卡片', pasteTip: '每行一张卡片。用分号、逗号或制表符分开正面和背面。', preview: '预览',
   checkImport: '检查导入内容', cloze: '填空文本：每个空变成一张卡片。', front: '正面', backSide: '背面', both: '也反过来提问',
