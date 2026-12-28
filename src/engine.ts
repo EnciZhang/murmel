@@ -1,6 +1,7 @@
 // Pure learning logic: no DOM and no storage, so it can be tested directly.
 import { createEmptyCard, fsrs, type Card as Memory, type Grade } from 'ts-fsrs'
-import type { Card, Topic } from './content.ts'
+import type { Card, Lang, Topic } from './content.ts'
+import { pinyinOf, plainPinyin } from './pinyin.ts'
 
 export type StoredMemory = Omit<Memory, 'due' | 'last_review'> & { due: string; last_review?: string }
 export interface Day { n: number; ok: number; fresh: number; done: boolean }
@@ -9,7 +10,7 @@ export interface State {
   memory: Record<string, StoredMemory>
   days: Record<string, Day>
   topics: Partial<Record<Topic, { n: number; ok: number }>>
-  settings: { newPerDay: number; audio: boolean; slow: boolean; imported: { count: number; through: string } | null }
+  settings: { newPerDay: number; audio: boolean; slow: boolean; course: Lang; pinyin: boolean; imported: { count: number; through: string } | null }
 }
 
 export const SESSION_SIZE = 15
@@ -22,7 +23,7 @@ const scheduler = fsrs({ enable_fuzz: true, enable_short_term: false, maximum_in
 
 export const newState = (): State => ({
   v: 1, memory: {}, days: {}, topics: {},
-  settings: { newPerDay: 15, audio: true, slow: false, imported: null },
+  settings: { newPerDay: 15, audio: true, slow: false, course: 'de', pinyin: true, imported: null },
 })
 
 // ---------- dates (local calendar days)
@@ -66,18 +67,24 @@ export const topicScore = (s: State, t: Topic): number => {
   return ((r?.ok ?? 0) + 1) / ((r?.n ?? 0) + 2)
 }
 
+/** In a beginner course, new cards come from the next few in order. */
+const WINDOW = 20
+
 type Random = () => number
 const draw = <T,>(list: T[], random: Random): T => list[Math.floor(random() * list.length)]
 
 /**
  * New cards, drawn at random but not blindly: topics with more mistakes come up more often,
  * every topic still gets its turn, and exercise types are mixed.
+ * Beginner courses go step by step, and a sentence waits until its words are known.
  */
 export function freshCards(s: State, cards: Card[], count: number, random: Random = Math.random): Card[] {
   const pool = new Map<Topic, Card[]>()
   const seen = new Map<Topic, number>()
+  let steps = 0
   for (const c of cards) {
     if (s.memory[c.id]) seen.set(c.topic, (seen.get(c.topic) ?? 0) + 1)
+    else if (c.needs?.some(id => !s.memory[id]) || (c.step !== undefined && ++steps > WINDOW)) continue
     else if (pool.has(c.topic)) pool.get(c.topic)!.push(c)
     else pool.set(c.topic, [c])
   }
@@ -104,7 +111,9 @@ export function freshCards(s: State, cards: Card[], count: number, random: Rando
 
 export function plannedSession(s: State, cards: Card[], now: Date): Card[] {
   const due = dueCards(s, cards, now).slice(0, SESSION_SIZE)
-  const allowance = Math.max(0, s.settings.newPerDay - (s.days[dayKey(now)]?.fresh ?? 0))
+  // Counted per course, so practising one language leaves the other's new cards untouched.
+  const today = cards.filter(c => { const m = s.memory[c.id]; return m?.reps === 1 && dayKey(new Date(m.last_review ?? 0)) === dayKey(now) }).length
+  const allowance = Math.max(0, s.settings.newPerDay - today)
   return [...due, ...freshCards(s, cards, Math.min(SESSION_SIZE - due.length, allowance))]
 }
 
@@ -146,17 +155,40 @@ const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/ß/g, 'ss'
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
   .replace(/[.,!?;:]+$/, '').replace(/\s+/g, ' ').trim()
 
-export const checkTyped = (input: string, answers: string[]) => answers.some(a => norm(a) === norm(input))
+const plain = (s: string) => norm(s.replace(/[’`´]/g, "'")).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+/** Umlauts may be spelled out, Italian accents left off, and Chinese typed as characters or pinyin. */
+export function checkTyped(input: string, answers: string[], lang: Lang = 'de'): boolean {
+  if (lang === 'zh') return answers.some(a => a === input.replace(/\s/g, '') || plainPinyin(pinyinOf(a)) === plainPinyin(input))
+  const same = lang === 'it' ? plain : norm
+  return answers.some(a => same(a) === same(input))
+}
 export const checkOrder = (picked: string[], right: string[], alt: string[] = []) =>
   [right.join(' '), ...alt].includes(picked.join(' '))
 
 export function fullSentence(c: Card): string {
-  if (c.kind === 'say') return c.de
+  if (c.kind === 'say' || c.kind === 'word' || c.kind === 'tone' || c.kind === 'listen') return c.de
   if (c.kind === 'flip') return c.back
   if (c.kind === 'order') return `${c.given} ${c.chunks.join(' ')}${c.end}`
   const g = gap(c.de)
   return g.before + g.answers[0] + g.after
 }
+
+const meanings = (en: string) => en.replace(/\(.*?\)/g, '').split(/[,/]/).map(m => m.trim()).filter(Boolean)
+/** Cards to offer as wrong answers: from the same unit, and never with a meaning that would also be right. */
+export function decoys(c: Card, pool: Card[], count: number, random: Random = Math.random): Card[] {
+  const word = c.kind === 'word', out: Card[] = [], taken = new Set([c.en, ...meanings(c.en)])
+  for (const x of shuffle(pool.filter(x => x.topic === c.topic && x.id !== c.id && (word ? x.kind === 'word' : x.kind !== 'word' && x.kind !== 'tone')), random)) {
+    const all = [x.en, ...(word ? meanings(x.en) : [])]
+    if (out.length === count) break
+    if (all.some(m => taken.has(m))) continue
+    all.forEach(m => taken.add(m)); out.push(x)
+  }
+  return out
+}
+
+/** The sentence as it is read aloud. Chinese is stored with spaces between words. */
+export const plainText = (text: string, lang: Lang) => (lang === 'zh' ? text.replaceAll(' ', '') : text)
+export const spoken = (c: Card) => plainText(fullSentence(c), c.topic.startsWith('zh.') ? 'zh' : 'de')
 
 /** Speed shows familiarity: fast typing means easy, long hesitation means hard. */
 export function autoGrade(c: Card, ok: boolean, ms: number): Grade {
@@ -166,7 +198,8 @@ export function autoGrade(c: Card, ok: boolean, ms: number): Grade {
 }
 
 /** A short, stable file name for the recording of a sentence. */
-export function audioName(sentence: string): string {
+export function audioName(text: string, lang: Lang = 'de'): string {
+  const sentence = lang === 'de' ? text : `${lang}:${text}`
   let a = 0xdeadbeef, b = 0x41c6ce57
   for (const ch of sentence) {
     const c = ch.codePointAt(0)!
@@ -221,10 +254,12 @@ export function parseState(json: string): State {
     if (isObj(t)) s.topics[k as Topic] = { n: int(t.n), ok: int(t.ok) }
   }
   if (isObj(raw.settings)) {
-    const { newPerDay, audio, slow, imported } = raw.settings
+    const { newPerDay, audio, slow, course, pinyin, imported } = raw.settings
     s.settings.newPerDay = int(newPerDay, 50)
     s.settings.audio = audio !== false
     s.settings.slow = slow === true
+    s.settings.course = course === 'it' || course === 'zh' ? course : 'de'
+    s.settings.pinyin = pinyin !== false
     if (isObj(imported) && isDay(imported.through)) s.settings.imported = { count: int(imported.count, 20000), through: imported.through }
   }
   return s

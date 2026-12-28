@@ -89,7 +89,7 @@ async function exchange(): Promise<boolean> {
 /** A deck without its pictures and sounds, which stay on the device. */
 function pack(id: string): object | null {
   const d = store.decks.find(d => d.id === id)
-  return d ? { name: d.name, active: d.active, cards: d.cards.map(c => ({ id: c.id, front: c.front, back: c.back })) } : null
+  return d ? { name: d.name, active: d.active, course: d.course ?? 'de', cards: d.cards.map(c => ({ id: c.id, front: c.front, back: c.back })) } : null
 }
 
 async function take(y: m.Sync, d: Doc): Promise<void> {

@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
-import { CARDS } from './content.ts'
+import { CARDS, COURSES, type Card } from './content.ts'
 import * as e from './engine.ts'
+import { PINYIN, toneVariants, words } from './pinyin.ts'
 
 const now = new Date(2026, 11, 20, 18)
 const on = (n: number) => e.dayKey(e.addDays(now, n))
 const done = { n: 15, ok: 12, fresh: 5, done: true }
 
 test('content: ids are unique and every card is well formed', () => {
-  assert.equal(new Set(CARDS.map(c => c.id)).size, CARDS.length)
-  for (const c of CARDS) {
+  const all = COURSES.flatMap(c => c.cards)
+  assert.equal(new Set(all.map(c => c.id)).size, all.length)
+  assert.ok(all.every(c => !c.id.includes('-')), 'a hyphen would look like a deck card')
+  for (const c of all) {
     const s = e.fullSentence(c)
     assert.ok(!/[{}|ß]|\s\s|\s[.,?]/.test(s), s)
     if (c.kind === 'pick') {
@@ -112,11 +115,11 @@ test('sampling: two learners get different first sessions', () => {
 
 test('audio names are unique per sentence', () => {
   const sentences = new Set(CARDS.map(e.fullSentence))
-  assert.equal(new Set([...sentences].map(e.audioName)).size, sentences.size)
+  assert.equal(new Set([...sentences].map(x => e.audioName(x))).size, sentences.size)
 })
 
 test('every built-in sentence has a recording', () => {
-  const missing = CARDS.map(e.fullSentence).filter(s => !existsSync(`public/audio/${e.audioName(s)}.mp3`))
+  const missing = COURSES.filter(c => c.id !== 'zh').flatMap(c => c.cards.map(e.spoken).filter(s => !existsSync(`public/audio/${e.audioName(s, c.id)}.mp3`)))
   assert.deepEqual(missing, [], 'run node tools/voice/generate.mjs')
 })
 
@@ -127,4 +130,64 @@ test('practising one topic stays inside it and is never empty', () => {
   assert.equal(got.length, 15)
   assert.equal(got[0].id, cards[0].id)
   assert.equal(new Set(got.map(c => c.id)).size, 15)
+})
+
+const course = (id: string) => COURSES.find(c => c.id === id)!
+/** Plays one lesson a day and returns the state and the lessons. */
+function study(cards: Card[], days: number) {
+  const s = e.newState(), lessons: Card[][] = []
+  for (let d = 0; d < days; d++) {
+    const plan = e.plannedSession(s, cards, e.addDays(now, d))
+    for (const c of plan) {
+      if (!s.memory[c.id]) for (const id of c.needs ?? []) assert.ok(s.memory[id], `${c.id} came before ${id}`)
+      e.record(s, c, e.GOOD, e.addDays(now, d))
+    }
+    lessons.push(plan)
+  }
+  return { s, lessons }
+}
+
+test('beginner courses: words come first, units in order, and everything is reached', () => {
+  for (const id of ['it', 'zh']) {
+    const { cards, topics } = course(id), { s, lessons } = study(cards, 400)
+    assert.ok(lessons[0].length === 15 && lessons[0].every(c => c.kind === 'word'), id)
+    assert.ok(lessons[0].every(c => Object.keys(topics).indexOf(c.topic) <= 1))
+    assert.deepEqual(cards.filter(c => !s.memory[c.id]).map(c => c.id), [])
+  }
+})
+
+test('courses keep separate daily limits', () => {
+  const s = e.newState()
+  for (const c of e.plannedSession(s, course('it').cards, now)) e.record(s, c, e.GOOD, now)
+  assert.equal(e.plannedSession(s, course('it').cards, now).length, 0)
+  assert.equal(e.plannedSession(s, course('zh').cards, now).length, 15)
+})
+
+test('chinese: every word has pinyin and is taught before it is used', () => {
+  const { cards, topics } = course('zh'), units = Object.keys(topics)
+  const unit = new Map(cards.filter(c => c.kind === 'word').map(c => [e.fullSentence(c), units.indexOf(c.topic)]))
+  for (const c of cards) for (const text of [e.fullSentence(c), ...(c.kind === 'pick' ? c.wrong : [])]) for (const { word } of words(text)) if (word) {
+    assert.ok(PINYIN.get(word), `${c.id}: ${word}`)
+    assert.ok((unit.get(word) ?? 0) <= units.indexOf(c.topic), `${c.id}: ${word} comes later`)
+  }
+  for (const c of cards) if (c.kind === 'tone') {
+    const v = toneVariants(c.pinyin)
+    assert.ok(v.length >= 3 && !v.includes(c.pinyin) && new Set(v).size === v.length, c.id)
+  }
+})
+
+test('wrong answers never include a second right one', () => {
+  for (const { cards } of COURSES) for (const c of cards) if (c.kind === 'word' || c.kind === 'listen') {
+    const n = c.kind === 'word' ? 3 : 2, d = e.decoys(c, cards, n)
+    assert.equal(d.length, n, c.id)
+    assert.equal(new Set([c.en, ...d.map(x => x.en)]).size, n + 1)
+  }
+  const two = course('zh').cards.find(c => c.id === 'zh:二')!
+  assert.ok(!e.decoys(two, course('zh').cards, 15).some(c => c.id === 'zh:两'))
+})
+
+test('checking: Italian accents are optional, Chinese may be typed as pinyin', () => {
+  assert.ok(e.checkTyped('parlero', ['parlerò'], 'it') && e.checkTyped('c’è', ["c'è"], 'it') && !e.checkTyped('parlo', ['parlerò'], 'it'))
+  for (const x of ['水', 'shui', 'shuǐ', 'shui3', 'Shuǐ ']) assert.ok(e.checkTyped(x, ['水'], 'zh'), x)
+  assert.ok(!e.checkTyped('cha', ['水'], 'zh') && !e.checkTyped('茶', ['水'], 'zh'))
 })

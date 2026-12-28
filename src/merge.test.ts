@@ -72,3 +72,11 @@ test('sync data survives storage, and damaged data is ignored', () => {
   assert.deepEqual(m.parseSync(JSON.parse(JSON.stringify(y))), y)
   for (const bad of [null, 3, {}, { user: 'x' }, { ...y, outbox: 4 }]) assert.equal(m.parseSync(bad), null)
 })
+
+test('settings: the chosen course travels with the account, and old settings mean German', () => {
+  const { s, y } = device()
+  m.applySettings(s, y, { ...e.newState().settings, course: 'zh', pinyin: false }, now)
+  assert.deepEqual([s.settings.course, s.settings.pinyin], ['zh', false])
+  m.applySettings(s, y, { newPerDay: 15, audio: true, slow: false, imported: null }, now)
+  assert.deepEqual([s.settings.course, s.settings.pinyin], ['de', true])
+})

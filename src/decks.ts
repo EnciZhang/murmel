@@ -1,8 +1,9 @@
 // The learner's own decks, kept in IndexedDB on this device.
-import type { FlipCard } from './content.ts'
+import type { FlipCard, Lang } from './content.ts'
 import type { DraftCard } from './importer.ts'
 
-export interface Deck { id: string; name: string; active: boolean; cards: { id: string; front: string; back: string; fm: string[]; bm: string[] }[] }
+/** Decks from before there were several courses have no course: they belong to German. */
+export interface Deck { id: string; name: string; active: boolean; course?: Lang; cards: { id: string; front: string; back: string; fm: string[]; bm: string[] }[] }
 interface MediaFile { type: string; data: ArrayBuffer }
 
 let opening: Promise<IDBDatabase> | undefined
@@ -32,7 +33,7 @@ export const removeDeck = (id: string) => run(['decks', 'media'], 'readwrite', t
 const TYPES: Record<string, string> = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', oga: 'audio/ogg', flac: 'audio/flac', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif' }
 const typeOf = (name: string) => TYPES[name.split('.').pop()!.toLowerCase()]
 
-export async function createDeck(name: string, drafts: DraftCard[], media: (name: string) => Uint8Array | undefined): Promise<Deck> {
+export async function createDeck(name: string, drafts: DraftCard[], media: (name: string) => Uint8Array | undefined, course: Lang): Promise<Deck> {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
   const files = new Map<string, MediaFile>()
   const keep = (names: string[]) => [...new Set(names)].filter(n => {
@@ -44,7 +45,7 @@ export async function createDeck(name: string, drafts: DraftCard[], media: (name
   })
   const cards = drafts.map((d, i) => ({ id: `${id}-${i}`, front: d.front.text, back: d.back.text, fm: keep(d.front.media), bm: keep(d.back.media) }))
     .filter(c => (c.front || c.fm.length) && (c.back || c.bm.length))
-  const deck: Deck = { id, name, active: true, cards }
+  const deck: Deck = { id, name, active: true, course, cards }
   await run(['decks', 'media'], 'readwrite', t => {
     t.objectStore('decks').put(deck)
     for (const [n, f] of files) t.objectStore('media').put(f, `${id}/${n}`)
@@ -68,7 +69,7 @@ export function parseDecks(raw: unknown): Deck[] {
   if (!Array.isArray(raw)) return []
   const text = (x: unknown) => (typeof x === 'string' ? x : '')
   return raw.filter(d => d && /^[a-z0-9]+$/.test(text(d.id)) && Array.isArray(d.cards)).map(d => ({
-    id: d.id, name: text(d.name) || 'Stapel', active: d.active !== false,
+    id: d.id, name: text(d.name) || 'Stapel', active: d.active !== false, course: d.course === 'it' || d.course === 'zh' ? d.course : 'de',
     cards: d.cards.filter((c: Record<string, unknown>) => c && text(c.id).startsWith(`${d.id}-`))
       .map((c: Record<string, unknown>) => ({ id: text(c.id), front: text(c.front), back: text(c.back), fm: [], bm: [] })),
   }))

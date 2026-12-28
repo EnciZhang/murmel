@@ -4,6 +4,7 @@ export const ICONS = {
   decks: icon('<rect x="7" y="8" width="13" height="12" rx="2.500"/><path d="M4 15.500V6.500A2.500 2.500 0 0 1 6.500 4H16"/>'),
   progress: icon('<path d="M5 20v-6M12 20V9M19 20V4"/>'),
   settings: icon('<path d="M4 7.500h9M17 7.500h3M4 16.500h3M11 16.500h9"/><circle cx="15" cy="7.500" r="2"/><circle cx="9" cy="16.500" r="2"/>'),
+  down: icon('<path d="M7 10l5 5 5-5"/>'),
   close: icon('<path d="M6 6l12 12M18 6 6 18"/>'),
   back: icon('<path d="M15 5l-7 7 7 7"/>'),
   next: icon('<path d="M9 5l7 7-7 7"/>'),

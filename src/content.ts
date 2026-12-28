@@ -1,6 +1,9 @@
 import * as grammar from './content/grammar.ts'
 import * as life from './content/life.ts'
 import * as verbs from './content/verbs.ts'
+import { CHINESE } from './content/chinese.ts'
+import { ITALIAN } from './content/italian.ts'
+import { PINYIN, toneVariants, words } from './pinyin.ts'
 
 // German B1/B2 content, Swiss spelling (ss, never ß).
 // Card ids are permanent: learning progress is stored against them.
@@ -27,17 +30,31 @@ export const TOPICS = {
 } as const
 
 export type BuiltIn = keyof typeof TOPICS
-/** A built-in topic, or one of the learner's own decks. */
-export type Topic = BuiltIn | `deck:${string}`
+export type Lang = 'de' | 'it' | 'zh'
+/** A built-in topic, a unit of the Italian or Chinese course, or one of the learner's own decks. */
+export type Topic = BuiltIn | `it.${string}` | `zh.${string}` | `deck:${string}`
+export const langOf = (t: Topic): Lang => (t.startsWith('it.') ? 'it' : t.startsWith('zh.') ? 'zh' : 'de')
 
-interface Base { id: string; topic: Topic; en: string; why: string }
+interface Base {
+  id: string; topic: Topic; en: string; why: string
+  /** Position in a beginner course, which is learned in order. */
+  step?: number
+  /** Cards that must have been learned first. */
+  needs?: string[]
+}
 export interface TypeCard extends Base { kind: 'type'; de: string; hint?: string }
 export interface PickCard extends Base { kind: 'pick'; de: string; wrong: string[] }
 export interface OrderCard extends Base { kind: 'order'; given: string; chunks: string[]; end: string; alt?: string[] }
 export interface SayCard extends Base { kind: 'say'; de: string }
+/** A single word: introduced, then asked in both directions. */
+export interface WordCard extends Base { kind: 'word'; de: string }
+/** A Chinese word whose tones are to be recognised. */
+export interface ToneCard extends Base { kind: 'tone'; de: string; pinyin: string }
+/** A sentence that is heard, not read. */
+export interface ListenCard extends Base { kind: 'listen'; de: string }
 /** A card from an imported deck: plain front and back, graded by the learner. */
 export interface FlipCard extends Base { kind: 'flip'; front: string; back: string; frontMedia: string[]; backMedia: string[] }
-export type Card = TypeCard | PickCard | OrderCard | SayCard | FlipCard
+export type Card = TypeCard | PickCard | OrderCard | SayCard | WordCard | ToneCard | ListenCard | FlipCard
 
 const type = (id: string, topic: Topic, de: string, en: string, why: string, hint?: string): TypeCard =>
   ({ kind: 'type', id, topic, de, en, why, hint })
@@ -178,22 +195,66 @@ const BANK: [BuiltIn, string, string][] = [
 ]
 
 /** Reads the line format described in content/grammar.ts. */
-function parse([topic, prefix, text]: [BuiltIn, string, string]): Card[] {
+function parse([topic, prefix, text]: [Topic, string, string]): Card[] {
   let rule = ''
   return text.trim().split('\n').flatMap((line): Card[] => {
     if (line.startsWith('>')) { rule = line.slice(1).trim(); return [] }
     const [head, de, en, extra = '', own = ''] = line.split(/ \|(?= |$)/).map(f => f.trim())
-    const m = /^(\d+) ([TPOS])$/.exec(head)
+    const m = /^(\d+) ([TPOSL])$/.exec(head)
     if (!m || !de || !en) throw new Error(`Cannot read: ${line}`)
-    const id = prefix + m[1], why = own || rule
+    const id = prefix + m[1], free = m[2] === 'L' || (m[2] === 'S' && langOf(topic) !== 'de')
+    // Beginner sentences to hear or say are practice, not examples of the rule above them.
+    const why = own || (free ? '' : rule)
     if (m[2] === 'T') return [type(id, topic, de, en, why, extra || undefined)]
     if (m[2] === 'P') return [pick(id, topic, de, extra.split('; '), en, why)]
+    if (m[2] === 'L') return [{ kind: 'listen', id, topic, de, en, why }]
     if (m[2] === 'S') return [say(id, topic, en, de, why)]
     const [given, ...chunks] = de.split(' / ')
     // Everything from the first closing mark of the last chunk on is shown as fixed text.
-    const last = /^([^.,?!]+)(.*)$/.exec(chunks.pop()!)!
-    return [order(id, topic, given, [...chunks, last[1]].join(' / '), last[2], en, why, extra ? [extra] : undefined)]
+    const last = /^([^.,?!，。！？]+)(.*)$/.exec(chunks.pop()!)!
+    return [order(id, topic, given, [...chunks, last[1]].join(' / '), last[2], en, why, extra ? extra.split('; ') : undefined)]
   })
 }
 
 export const CARDS: Card[] = [...FIRST, ...BANK.flatMap(parse)]
+
+/** A beginner course: units in order, each with its words first and then sentences. */
+function course(lang: 'it' | 'zh', source: string): { cards: Card[]; topics: Record<string, string> } {
+  const topics: Record<string, string> = {}
+  const cards = source.trim().split(/^# /m).filter(Boolean).flatMap((unit): Card[] => {
+    const [head, ...lines] = unit.trim().split('\n')
+    const [key, title] = head.split(' | ')
+    const topic = `${lang}.${key}` as Topic
+    topics[topic] = title
+    const vocabulary: Card[] = [], tones: Card[] = []
+    for (const line of lines) if (line.startsWith('= ')) {
+      const [term, en] = line.slice(2).split(' | ')
+      const de = lang === 'zh' ? term.split(' ')[0] : term
+      const id = `${lang}:${de}`
+      vocabulary.push({ kind: 'word', id, topic, de, en, why: '' })
+      const pinyin = PINYIN.get(de) ?? ''
+      if (lang === 'zh' && toneVariants(pinyin).length) tones.push({ kind: 'tone', id: `zh~${de}`, topic, de, en, pinyin, why: '', needs: [id] })
+    }
+    return [...vocabulary, ...tones, ...parse([topic, topic, lines.filter(l => !l.startsWith('= ')).join('\n')])]
+  })
+  const taught = new Set(cards.map(c => c.id))
+  cards.forEach((c, i) => {
+    c.step = i
+    // A Chinese sentence waits until all its words are known.
+    if (lang === 'zh' && c.kind !== 'word' && c.kind !== 'tone' && c.kind !== 'flip') {
+      const text = c.kind === 'order' ? [c.given, ...c.chunks].join(' ') + c.end : c.de.replace(/\|[^}]*/, '').replace(/[{}]/g, '')
+      c.needs = [...new Set(words(text).map(w => `zh:${w.word}`))].filter(id => taught.has(id))
+    }
+    // An Italian sentence waits for all words of its unit.
+    if (lang === 'it' && c.kind !== 'word') c.needs = cards.filter(w => w.kind === 'word' && w.topic === c.topic).map(w => w.id)
+  })
+  return { cards, topics }
+}
+const italian = course('it', ITALIAN), chinese = course('zh', CHINESE)
+
+export interface Course { id: Lang; badge: string; name: string; level: string; cards: Card[]; topics: Record<string, string> }
+export const COURSES: Course[] = [
+  { id: 'de', badge: 'DE', name: 'Deutsch', level: 'B1/B2', cards: CARDS, topics: TOPICS },
+  { id: 'it', badge: 'IT', name: 'Italienisch', level: 'A1/A2', ...italian },
+  { id: 'zh', badge: '中', name: 'Chinesisch', level: 'A1/A2', ...chinese },
+]

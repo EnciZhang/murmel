@@ -1,6 +1,6 @@
 // The "Karten" tab: the learner's decks, and importing new ones.
-import { $, $$, esc, persist, plural, refreshDecks, root, store } from './app.ts'
-import { CARDS, type Topic } from './content.ts'
+import { $, $$, course, esc, myDecks, persist, plural, refreshDecks, root, store } from './app.ts'
+import type { Topic } from './content.ts'
 import { createDeck, removeDeck, saveDeck, toFlip } from './decks.ts'
 import * as e from './engine.ts'
 import { ICONS } from './icons.ts'
@@ -12,8 +12,9 @@ const MAX_FILE = 300e6
 
 export function decks(): string {
   const now = new Date()
-  const known = CARDS.filter(c => store.state.memory[c.id]).length
-  const mine = store.decks.map(d => {
+  const { name, level, cards: own } = course()
+  const known = own.filter(c => store.state.memory[c.id]).length
+  const mine = myDecks().map(d => {
     const cards = toFlip(d), due = e.dueCards(store.state, cards, now).length
     const fresh = cards.filter(c => !store.state.memory[c.id]).length
     return `<li class="deck"><div class="line"><div><b>${esc(d.name)}</b><small>${plural(cards.length, 'Karte', 'Karten')}, ${due} fällig, ${fresh} neu</small></div>
@@ -22,7 +23,7 @@ export function decks(): string {
         <button class="round" data-drop="${d.id}" aria-label="${esc(d.name)} löschen">${ICONS.trash}</button></div></li>`
   }).join('')
   return `<main><h1>Karten</h1>
-    <ul class="panel"><li class="deck"><div class="line"><div><b>Murmel Deutsch B1/B2</b><small>${plural(CARDS.length, 'Übung', 'Übungen')}, ${known} schon gesehen</small></div></div></li>${mine}</ul>
+    <ul class="panel"><li class="deck"><div class="line"><div><b>Murmel ${name} ${level}</b><small>${plural(own.length, 'Übung', 'Übungen')}, ${known} schon gesehen</small></div></div></li>${mine}</ul>
     <h2>Eigene Karten hinzufügen</h2>
     <p class="tip">Ein Anki-Stapel (.apkg) oder eine Tabelle (.csv) mit Vorder- und Rückseite. ${store.sync ? 'Der Text wird mit deinem Konto synchronisiert, Bilder und Töne bleiben auf diesem Gerät.' : 'Die Datei bleibt auf deinem Gerät.'}</p>
     <div class="actions"><button id="pick" class="primary">${ICONS.file}Datei auswählen</button><button id="paste" class="plain">Text einfügen</button></div>
@@ -141,7 +142,7 @@ async function review(parsed: Parsed, show: () => void): Promise<void> {
     tell('Karten werden gespeichert …')
     await new Promise(r => setTimeout(r, 30))
     try {
-      const deck = await createDeck($<HTMLInputElement>('#name').value.trim() || parsed.name, parsed.groups.flatMap((_, i) => cards(i)), parsed.media)
+      const deck = await createDeck($<HTMLInputElement>('#name').value.trim() || parsed.name, parsed.groups.flatMap((_, i) => cards(i)), parsed.media, course().id)
       touched(`deck:${deck.id}`)
       persist(); await refreshDecks(); show(); syncSoon()
       tell(`${plural(deck.cards.length, 'Karte', 'Karten')} importiert.`)
