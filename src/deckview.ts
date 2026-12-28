@@ -6,6 +6,7 @@ import * as e from './engine.ts'
 import { OWN_NAMES } from './i18n.ts'
 import { ICONS } from './icons.ts'
 import type { Parsed } from './importer.ts'
+import { photosToCards } from './photo.ts'
 import { start } from './session.ts'
 import { syncSoon, touched } from './sync.ts'
 
@@ -27,9 +28,11 @@ export function decks(): string {
   return `<main><h1>${x.decks}</h1>
     <ul class="panel"><li class="deck"><div class="line"><div><b>Murmel ${OWN_NAMES[id]} ${level}</b><small>${x.exercises(own.length, known)}</small></div></div></li>${mine}</ul>
     <h2>${x.addCards}</h2>
+    <div class="actions"><button id="photo" class="primary">${ICONS.camera}${x.photo}</button></div>
+    <p class="tip small-print">${store.sync ? x.photoTip : x.importErrors.photo}</p>
     <p class="tip">${x.addTip} ${store.sync ? x.addAccount : x.addDevice}</p>
-    <div class="actions"><button id="pick" class="primary">${ICONS.file}${x.chooseFile}</button><button id="paste" class="plain">${x.pasteText}</button></div>
-    <input id="deckfile" type="file" hidden>
+    <div class="actions"><button id="pick" class="plain">${ICONS.file}${x.chooseFile}</button><button id="paste" class="plain">${x.pasteText}</button></div>
+    <input id="deckfile" type="file" hidden><input id="photofile" type="file" accept="image/*" multiple hidden>
     <p id="message" role="status"></p></main>`
 }
 
@@ -47,7 +50,9 @@ export function wireDecks(show: () => void): void {
     touched(`deck:${d.id}`)
     persist(); await refreshDecks(); show(); syncSoon()
   } })
-  const input = $<HTMLInputElement>('#deckfile')
+  const input = $<HTMLInputElement>('#deckfile'), camera = $<HTMLInputElement>('#photofile')
+  $('#photo').onclick = () => { if (store.sync) camera.click(); else tell(t().importErrors.photo) }
+  camera.onchange = () => { const files = [...camera.files ?? []]; camera.value = ''; if (files.length) void photosToCards(files, show) }
   $('#pick').onclick = () => input.click()
   $('#paste').onclick = () => pasteView(show)
   input.onchange = async () => {
@@ -56,9 +61,13 @@ export function wireDecks(show: () => void): void {
     if (!file) return
     if (file.size > MAX_FILE) return tell(t().tooBig)
     tell(t().reading)
-    try { review(await read(file), show) } catch (err) { tell(await explain(err)) }
+    try { await review(await read(file), show) } catch (err) {
+      if (isPhoto(err)) await photosToCards([file], show); else tell(await explain(err))
+    }
   }
 }
+
+const isPhoto = (err: unknown) => (err as { problem?: string } | null)?.problem === 'photo'
 
 async function explain(err: unknown): Promise<string> {
   const { ImportError } = await import('./importer.ts')

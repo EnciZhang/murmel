@@ -1,5 +1,7 @@
 // The account server (Supabase): login and requests. The key is public by design; access is decided
 // by the login and the rules in supabase/schema.sql.
+import type { PhotoProblem } from './i18n.ts'
+
 const URL_ = import.meta.env.VITE_CLOUD_URL ?? 'https://rwhoikmbckewpbfazvqn.supabase.co'
 const PUBLIC_KEY = 'sb_publishable_VbinQjbDw0N8eDFCN8Ykhw_pYM7wUj9'
 const KEY = 'murmel-login'
@@ -14,9 +16,9 @@ export class CloudError extends Error {
 
 const stored = (): Login | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null') as Login | null } catch { return null } }
 
-async function send(path: string, init: Init): Promise<Response> {
+async function send(path: string, init: Init, ms = 20_000): Promise<Response> {
   try {
-    return await fetch(URL_ + path, { ...init, signal: AbortSignal.timeout(20_000), headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json', ...init.headers } })
+    return await fetch(URL_ + path, { ...init, signal: AbortSignal.timeout(ms), headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json', ...init.headers } })
   } catch { throw new CloudError('offline') }
 }
 
@@ -51,10 +53,15 @@ async function access(force = false): Promise<string> {
   return navigator.locks ? await navigator.locks.request('murmel-login', renew) : renew()
 }
 
+/** A request as the signed-in person. */
+async function signed(path: string, init: Init, ms?: number): Promise<Response> {
+  const attempt = async (force: boolean) => send(path, { ...init, headers: { ...init.headers, Authorization: `Bearer ${await access(force)}` } }, ms)
+  const r = await attempt(false)
+  return r.status === 401 ? attempt(true) : r
+}
+
 async function api(path: string, init: Init = {}): Promise<Response> {
-  const attempt = async (force: boolean) => send(`/rest/v1/${path}`, { ...init, headers: { ...init.headers, Authorization: `Bearer ${await access(force)}` } })
-  let r = await attempt(false)
-  if (r.status === 401) r = await attempt(true)
+  const r = await signed(`/rest/v1/${path}`, init)
   if (!r.ok) throw new CloudError('server', `${r.status} ${(await r.text()).slice(0, 200)}`)
   return r
 }
@@ -72,4 +79,21 @@ export async function* changes<T extends { seq: number }>(table: 'events' | 'doc
 export async function upload(table: 'events' | 'docs', rows: object[]): Promise<void> {
   const how = table === 'events' ? 'ignore' : 'merge' // an event that arrived before is not stored twice
   await api(`${table}?on_conflict=user_id,id`, { method: 'POST', body: JSON.stringify(rows), headers: { Prefer: `resolution=${how}-duplicates,return=minimal` } })
+}
+
+export class PhotoError extends Error {
+  problem: PhotoProblem
+  constructor(problem: PhotoProblem) { super(problem); this.problem = problem }
+}
+const SAID: PhotoProblem[] = ['notAllowed', 'notReady', 'credit', 'refused', 'tooMuch']
+
+/** Has photos (JPEG, base64) read by the function in supabase/functions/photo-cards. */
+export async function readPhotos(photos: string[], lang: string): Promise<{ title: string; cards: { front: string; back: string }[] }> {
+  const r = await signed('/functions/v1/photo-cards', { method: 'POST', body: JSON.stringify({ lang, photos }) }, 155_000)
+  if (r.status === 401) throw new CloudError('login')
+  if (r.status === 404) throw new PhotoError('notReady') // the function is not installed yet
+  const data = await r.json().catch(() => ({})) as { error?: string; title?: unknown; cards?: unknown }
+  if (!r.ok) throw new PhotoError(SAID.find(p => p === data.error) ?? 'busy')
+  if (!Array.isArray(data.cards)) throw new PhotoError('busy')
+  return { title: String(data.title ?? ''), cards: data.cards.map(c => ({ front: String(c?.front ?? ''), back: String(c?.back ?? '') })) }
 }

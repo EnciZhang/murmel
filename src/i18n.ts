@@ -84,6 +84,16 @@ const de = {
   exercises: (n: number, seen: number) => `${n} Übungen, ${seen} schon gesehen`,
   deckInfo: (n: number, due: number, fresh: number) => `${n} ${n === 1 ? 'Karte' : 'Karten'}, ${due} fällig, ${fresh} neu`,
   practise: 'Üben', mixIn: 'In die tägliche Lektion mischen', deleteDeck: (name: string) => `${name} löschen`,
+  photo: 'Karten aus Fotos', photoTip: 'Bis zu 4 Fotos. Die KI von Anthropic liest sie, Murmel speichert sie nicht. Fotografiere keine privaten Dokumente.',
+  photoReading: 'Fotos werden gelesen …', photoWait: 'Das kann eine Minute dauern. Lass die App so lange offen.',
+  photoCheck: 'Karten prüfen', photoCheckTip: 'Die KI kann sich irren. Korrigiere, was nicht stimmt, und entferne die Häkchen bei Karten, die du nicht brauchst.',
+  photoKnown: 'Diese Karte hast du schon.', photoDiscard: 'Diese Karten verwerfen?',
+  photoErrors: {
+    notAllowed: 'Mit diesem Konto lassen sich keine Fotos lesen.', notReady: 'Das Lesen von Fotos ist noch nicht eingerichtet.',
+    credit: 'Das Guthaben für die KI ist aufgebraucht oder das Monatslimit ist erreicht.', busy: 'Das hat nicht geklappt. Versuche es gleich nochmals.',
+    refused: 'Die KI wollte dieses Foto nicht lesen. Versuche es mit einem anderen.', tooMuch: 'Auf diesen Fotos ist zu viel Text. Nimm weniger Fotos auf einmal.',
+    empty: 'Auf diesen Fotos habe ich keine Wörter für diesen Kurs gefunden.', badPhoto: 'Dieses Bild lässt sich nicht öffnen.', tooMany: 'Wähle höchstens 4 Fotos auf einmal.',
+  },
   addCards: 'Eigene Karten hinzufügen', addTip: 'Ein Anki-Stapel (.apkg) oder eine Tabelle (.csv) mit Vorder- und Rückseite.',
   addAccount: 'Der Text wird mit deinem Konto synchronisiert, Bilder und Töne bleiben auf diesem Gerät.', addDevice: 'Die Datei bleibt auf deinem Gerät.',
   chooseFile: 'Datei auswählen', pasteText: 'Text einfügen', deck: 'Stapel',
@@ -94,7 +104,7 @@ const de = {
     columns: 'Ich brauche zwei Spalten: Vorderseite und Rückseite, getrennt durch Tab, Strichpunkt oder Komma.',
     zip: 'Diese Datei lässt sich nicht öffnen. Ist es ein Anki-Export (.apkg)?',
     noDeck: 'In dieser Datei ist kein Anki-Stapel.', empty: 'Dieser Stapel enthält keine Karten.',
-    photo: 'Fotos kann ich noch nicht lesen. Wähle einen Anki-Stapel (.apkg) oder eine Tabelle (.csv).',
+    photo: 'Melde dich in den Einstellungen an, um Karten aus Fotos zu machen.',
     notText: 'In dieser Datei ist kein lesbarer Text. Wähle einen Anki-Stapel (.apkg) oder eine Tabelle (.csv).',
     excel: 'Excel-Dateien kann ich nicht direkt lesen. Speichere die Tabelle in Excel als CSV.',
   },
@@ -108,6 +118,7 @@ const de = {
 }
 export type Texts = typeof de
 export type ImportProblem = keyof Texts['importErrors']
+export type PhotoProblem = keyof Texts['photoErrors']
 
 const en: Texts = {
   locale: 'en-GB',
@@ -162,6 +173,16 @@ const en: Texts = {
   wrongLogin: 'Email or password is not correct.', tryLater: 'Try again later.',
   exercises: (n, seen) => `${n} exercises, ${seen} seen`, deckInfo: (n, due, fresh) => `${n} ${n === 1 ? 'card' : 'cards'}, ${due} due, ${fresh} new`,
   practise: 'Practise', mixIn: 'Mix into the daily lesson', deleteDeck: name => `Delete ${name}`,
+  photo: 'Cards from photos', photoTip: 'Up to 4 photos. Anthropic’s AI reads them, Murmel does not store them. Do not photograph private documents.',
+  photoReading: 'Reading photos …', photoWait: 'This can take a minute. Keep the app open.',
+  photoCheck: 'Check cards', photoCheckTip: 'The AI can make mistakes. Correct what is wrong and untick cards you do not need.',
+  photoKnown: 'You already have this card.', photoDiscard: 'Discard these cards?',
+  photoErrors: {
+    notAllowed: 'This account cannot be used to read photos.', notReady: 'Reading photos is not set up yet.',
+    credit: 'The AI credit is used up or the monthly limit is reached.', busy: 'That did not work. Try again in a moment.',
+    refused: 'The AI declined to read this photo. Try another one.', tooMuch: 'There is too much text in these photos. Use fewer photos at a time.',
+    empty: 'I found no words for this course in these photos.', badPhoto: 'This picture cannot be opened.', tooMany: 'Choose at most 4 photos at a time.',
+  },
   addCards: 'Add your own cards', addTip: 'An Anki deck (.apkg) or a table (.csv) with front and back.',
   addAccount: 'The text syncs with your account, pictures and sounds stay on this device.', addDevice: 'The file stays on your device.',
   chooseFile: 'Choose file', pasteText: 'Paste text', deck: 'Deck',
@@ -171,7 +192,7 @@ const en: Texts = {
   importErrors: {
     columns: 'I need two columns: front and back, separated by tab, semicolon or comma.', zip: 'This file cannot be opened. Is it an Anki export (.apkg)?',
     noDeck: 'There is no Anki deck in this file.', empty: 'This deck has no cards.', excel: 'I cannot read Excel files directly. Save the table as CSV in Excel.',
-    photo: 'I cannot read photos yet. Choose an Anki deck (.apkg) or a table (.csv).', notText: 'There is no readable text in this file. Choose an Anki deck (.apkg) or a table (.csv).',
+    photo: 'Sign in under Settings to make cards from photos.', notText: 'There is no readable text in this file. Choose an Anki deck (.apkg) or a table (.csv).',
   },
   name: 'Name', myCards: 'My cards', pasteTip: 'One card per line. Separate front and back with a semicolon, comma or tab.', preview: 'Preview',
   checkImport: 'Check import', cloze: 'Gap texts: every gap becomes a card.', front: 'Front', backSide: 'Back', both: 'Also ask the other way round',
@@ -233,6 +254,16 @@ const it: Texts = {
   wrongLogin: 'E-mail o password non corretta.', tryLater: 'Riprova più tardi.',
   exercises: (n, seen) => `${n} esercizi, ${seen} già visti`, deckInfo: (n, due, fresh) => `${n} ${n === 1 ? 'carta' : 'carte'}, ${due} da ripassare, ${fresh} ${fresh === 1 ? 'nuova' : 'nuove'}`,
   practise: 'Esercitati', mixIn: 'Aggiungi alla lezione quotidiana', deleteDeck: name => `Elimina ${name}`,
+  photo: 'Carte dalle foto', photoTip: 'Fino a 4 foto. Le legge l’IA di Anthropic, Murmel non le salva. Non fotografare documenti privati.',
+  photoReading: 'Lettura delle foto …', photoWait: 'Può richiedere un minuto. Tieni aperta l’app.',
+  photoCheck: 'Controlla le carte', photoCheckTip: 'L’IA può sbagliare. Correggi gli errori e togli la spunta alle carte che non ti servono.',
+  photoKnown: 'Hai già questa carta.', photoDiscard: 'Eliminare queste carte?',
+  photoErrors: {
+    notAllowed: 'Con questo account non si possono leggere foto.', notReady: 'La lettura delle foto non è ancora configurata.',
+    credit: 'Il credito per l’IA è esaurito o il limite mensile è stato raggiunto.', busy: 'Non ha funzionato. Riprova tra un momento.',
+    refused: 'L’IA non ha voluto leggere questa foto. Prova con un’altra.', tooMuch: 'C’è troppo testo in queste foto. Usa meno foto alla volta.',
+    empty: 'In queste foto non ho trovato parole per questo corso.', badPhoto: 'Non è possibile aprire questa immagine.', tooMany: 'Scegli al massimo 4 foto alla volta.',
+  },
   addCards: 'Aggiungi le tue carte', addTip: 'Un mazzo di Anki (.apkg) o una tabella (.csv) con fronte e retro.',
   addAccount: 'Il testo si sincronizza con il tuo account, le immagini e i suoni restano su questo dispositivo.', addDevice: 'Il file resta sul tuo dispositivo.',
   chooseFile: 'Scegli un file', pasteText: 'Incolla un testo', deck: 'Mazzo',
@@ -242,7 +273,7 @@ const it: Texts = {
   importErrors: {
     columns: 'Servono due colonne: fronte e retro, separate da tabulazione, punto e virgola o virgola.', zip: 'Non è possibile aprire questo file. È un’esportazione di Anki (.apkg)?',
     noDeck: 'In questo file non c’è nessun mazzo di Anki.', empty: 'Questo mazzo non contiene carte.', excel: 'Non posso leggere direttamente i file Excel. Salva la tabella come CSV in Excel.',
-    photo: 'Non posso ancora leggere le foto. Scegli un mazzo di Anki (.apkg) o una tabella (.csv).', notText: 'In questo file non c’è testo leggibile. Scegli un mazzo di Anki (.apkg) o una tabella (.csv).',
+    photo: 'Accedi nelle impostazioni per creare carte dalle foto.', notText: 'In questo file non c’è testo leggibile. Scegli un mazzo di Anki (.apkg) o una tabella (.csv).',
   },
   name: 'Nome', myCards: 'Le mie carte', pasteTip: 'Una carta per riga. Separa fronte e retro con punto e virgola, virgola o tabulazione.', preview: 'Anteprima',
   checkImport: 'Controlla l’importazione', cloze: 'Testi con spazi vuoti: ogni spazio diventa una carta.', front: 'Fronte', backSide: 'Retro', both: 'Chiedi anche al contrario',
@@ -304,6 +335,16 @@ const zh: Texts = {
   wrongLogin: '邮箱或密码不正确。', tryLater: '请稍后再试。',
   exercises: (n, seen) => `${n} 个练习，已学 ${seen} 个`, deckInfo: (n, due, fresh) => `${n} 张卡片，${due} 张待复习，${fresh} 张新卡`,
   practise: '练习', mixIn: '加入每天的课', deleteDeck: name => `删除 ${name}`,
+  photo: '用照片制作卡片', photoTip: '最多 4 张照片。照片由 Anthropic 的人工智能读取，Murmel 不会保存。请不要拍摄私人文件。',
+  photoReading: '正在读取照片……', photoWait: '可能需要一分钟。请不要关闭应用。',
+  photoCheck: '检查卡片', photoCheckTip: '人工智能可能会出错。请改正错误，并取消勾选不需要的卡片。',
+  photoKnown: '你已经有这张卡片了。', photoDiscard: '要放弃这些卡片吗？',
+  photoErrors: {
+    notAllowed: '这个账户不能读取照片。', notReady: '照片读取功能还没有设置好。',
+    credit: '人工智能的余额已用完，或已达到每月上限。', busy: '没有成功。请稍后再试。',
+    refused: '人工智能拒绝读取这张照片。请换一张试试。', tooMuch: '这些照片里的文字太多。请一次少选几张。',
+    empty: '在这些照片里没有找到适合本课程的词语。', badPhoto: '无法打开这张图片。', tooMany: '一次最多选择 4 张照片。',
+  },
   addCards: '添加自己的卡片', addTip: 'Anki 卡组（.apkg）或有正面和背面的表格（.csv）。',
   addAccount: '文字会与你的账户同步，图片和声音只保存在本设备上。', addDevice: '文件只保存在你的设备上。',
   chooseFile: '选择文件', pasteText: '粘贴文字', deck: '卡组',
@@ -313,7 +354,7 @@ const zh: Texts = {
   importErrors: {
     columns: '需要两列：正面和背面，用制表符、分号或逗号分开。', zip: '无法打开这个文件。它是 Anki 导出的文件（.apkg）吗？',
     noDeck: '这个文件里没有 Anki 卡组。', empty: '这个卡组里没有卡片。', excel: '无法直接读取 Excel 文件。请在 Excel 中把表格保存为 CSV。',
-    photo: '目前还不能读取照片。请选择 Anki 卡组（.apkg）或表格（.csv）。', notText: '这个文件里没有可读取的文字。请选择 Anki 卡组（.apkg）或表格（.csv）。',
+    photo: '请先在设置中登录，再用照片制作卡片。', notText: '这个文件里没有可读取的文字。请选择 Anki 卡组（.apkg）或表格（.csv）。',
   },
   name: '名称', myCards: '我的卡片', pasteTip: '每行一张卡片。用分号、逗号或制表符分开正面和背面。', preview: '预览',
   checkImport: '检查导入内容', cloze: '填空文本：每个空变成一张卡片。', front: '正面', backSide: '背面', both: '也反过来提问',
