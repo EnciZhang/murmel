@@ -52,7 +52,8 @@ export async function createDeck(name: string, drafts: DraftCard[], media: (name
   return deck
 }
 
-export const toFlip = (d: Deck): FlipCard[] => d.cards.map(c => ({
+/** Cards whose picture or sound is only on another device are left out. */
+export const toFlip = (d: Deck): FlipCard[] => d.cards.filter(c => (c.front || c.fm.length) && (c.back || c.bm.length)).map(c => ({
   kind: 'flip', id: c.id, topic: `deck:${d.id}`, en: '', why: '',
   front: c.front, back: c.back, frontMedia: c.fm, backMedia: c.bm,
 }))

@@ -6,6 +6,7 @@ import * as e from './engine.ts'
 import { ICONS } from './icons.ts'
 import type { Parsed } from './importer.ts'
 import { start } from './session.ts'
+import { syncSoon, touched } from './sync.ts'
 
 const MAX_FILE = 300e6
 
@@ -23,7 +24,7 @@ export function decks(): string {
   return `<main><h1>Karten</h1>
     <ul class="panel"><li class="deck"><div class="line"><div><b>Murmel Deutsch B1/B2</b><small>${plural(CARDS.length, 'Übung', 'Übungen')}, ${known} schon gesehen</small></div></div></li>${mine}</ul>
     <h2>Eigene Karten hinzufügen</h2>
-    <p class="tip">Ein Anki-Stapel (.apkg) oder eine Tabelle (.csv) mit Vorder- und Rückseite. Die Datei bleibt auf deinem Gerät.</p>
+    <p class="tip">Ein Anki-Stapel (.apkg) oder eine Tabelle (.csv) mit Vorder- und Rückseite. ${store.sync ? 'Der Text wird mit deinem Konto synchronisiert, Bilder und Töne bleiben auf diesem Gerät.' : 'Die Datei bleibt auf deinem Gerät.'}</p>
     <div class="actions"><button id="pick" class="primary">${ICONS.file}Datei auswählen</button><button id="paste" class="plain">Text einfügen</button></div>
     <input id="deckfile" type="file" hidden>
     <p id="message" role="status"></p></main>`
@@ -34,13 +35,14 @@ const tell = (m: string) => { const el = root.querySelector('#message'); if (el)
 export function wireDecks(show: () => void): void {
   const find = (id?: string) => store.decks.find(d => d.id === id)!
   $$('[data-play]').forEach(b => { b.onclick = () => start(show, `deck:${b.dataset.play}` as Topic) })
-  $$<HTMLInputElement>('[data-mix]').forEach(b => { b.onchange = () => { const d = find(b.dataset.mix); d.active = b.checked; void saveDeck(d) } })
+  $$<HTMLInputElement>('[data-mix]').forEach(b => { b.onchange = () => { const d = find(b.dataset.mix); d.active = b.checked; void saveDeck(d); touched(`deck:${d.id}`); persist(); syncSoon() } })
   $$('[data-drop]').forEach(b => { b.onclick = async () => {
     const d = find(b.dataset.drop)
     if (!confirm(`"${d.name}" mit ${plural(d.cards.length, 'Karte', 'Karten')} und dem Lernstand dazu löschen? Das lässt sich nicht rückgängig machen.`)) return
     await removeDeck(d.id)
     e.forget(store.state, `deck:${d.id}`, d.cards.map(c => c.id))
-    persist(); await refreshDecks(); show()
+    touched(`deck:${d.id}`)
+    persist(); await refreshDecks(); show(); syncSoon()
   } })
   const input = $<HTMLInputElement>('#deckfile')
   $('#pick').onclick = () => input.click()
@@ -140,7 +142,8 @@ async function review(parsed: Parsed, show: () => void): Promise<void> {
     await new Promise(r => setTimeout(r, 30))
     try {
       const deck = await createDeck($<HTMLInputElement>('#name').value.trim() || parsed.name, parsed.groups.flatMap((_, i) => cards(i)), parsed.media)
-      await refreshDecks(); show()
+      touched(`deck:${deck.id}`)
+      persist(); await refreshDecks(); show(); syncSoon()
       tell(`${plural(deck.cards.length, 'Karte', 'Karten')} importiert.`)
     } catch (err) {
       console.warn(err); save.disabled = false

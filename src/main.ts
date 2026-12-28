@@ -7,8 +7,11 @@ import { parseDecks, removeDeck, saveDeck } from './decks.ts'
 import * as e from './engine.ts'
 import { ICONS } from './icons.ts'
 import { lightNow, scene } from './scene.ts'
+import { account, loginView, wireAccount, wireStatus } from './account.ts'
 import { start } from './session.ts'
 import { prefetch } from './speech.ts'
+import { load } from './store.ts'
+import { syncNow, syncSoon, touched, watch } from './sync.ts'
 
 const SCREENS = {
   home: { name: 'Heute', html: home, wire: wireHome },
@@ -113,6 +116,8 @@ function wireProgress(): void {
 function settings(): string {
   const { newPerDay, audio, slow, imported } = store.state.settings
   return `<main><h1>Einstellungen</h1>
+    ${account()}
+    <h2>Lernen</h2>
     <section class="panel rows">
       <label class="row"><span>Neue Karten pro Tag<small>Wiederholungen kommen dazu</small></span>
         <select id="fresh">${[5, 10, 15, 20, 30, 50].map(n => `<option ${n === newPerDay ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -126,8 +131,8 @@ function settings(): string {
       <div class="row"><span>Für unterwegs<small id="offline">Alle Aufnahmen laden, damit sie ohne Internet laufen</small></span><button id="fetch" class="small">Laden</button></div>
     </section>
     <h2>Backup</h2>
-    <section class="panel"><p class="tip">Dein Fortschritt liegt nur auf diesem Gerät. Exportiere ab und zu eine Kopie. Bilder und Töne aus eigenen Stapeln sind nicht dabei.</p>
-      <div class="pair"><button id="export" class="plain">Exportieren</button><button id="import" class="plain">Importieren</button></div></section>
+    <section class="panel"><p class="tip">${store.sync ? 'Dein Fortschritt liegt auf diesem Gerät und in deinem Konto. Du kannst zusätzlich eine Kopie speichern.' : 'Dein Fortschritt liegt nur auf diesem Gerät. Exportiere ab und zu eine Kopie.'} Bilder und Töne aus eigenen Stapeln sind nicht dabei.</p>
+      <div class="${store.sync ? 'actions' : 'pair'}"><button id="export" class="plain">Exportieren</button>${store.sync ? '' : '<button id="import" class="plain">Importieren</button>'}</div></section>
     <input id="file" type="file" accept=".json,application/json" hidden>
     <p id="message" role="status"></p>
     <p class="tip foot">Die Stimmen sind computergeneriert.</p></main>`
@@ -136,14 +141,16 @@ function settings(): string {
 function wireSettings(): void {
   const { state } = store
   const tell = (m: string) => { $('#message').textContent = m }
+  const changed = () => { touched('settings'); persist(); syncSoon() }
+  wireAccount(() => show('settings'), () => loginView(() => show('settings')))
   $<HTMLInputElement>('#duo').onchange = ev => {
     const count = Math.min(20000, Math.max(0, Math.floor(Number((ev.target as HTMLInputElement).value)) || 0))
     state.settings.imported = count ? { count, through: e.dayKey(e.addDays(new Date(), -1)) } : null
-    persist(); tell(count ? `Serie übernommen: ${plural(count, 'Tag', 'Tage')}.` : 'Übernommene Serie entfernt.')
+    changed(); tell(count ? `Serie übernommen: ${plural(count, 'Tag', 'Tage')}.` : 'Übernommene Serie entfernt.')
   }
-  $<HTMLSelectElement>('#fresh').onchange = ev => { state.settings.newPerDay = Number((ev.target as HTMLSelectElement).value); persist() }
-  $<HTMLInputElement>('#audio').onchange = ev => { state.settings.audio = (ev.target as HTMLInputElement).checked; persist() }
-  $<HTMLInputElement>('#slow').onchange = ev => { state.settings.slow = (ev.target as HTMLInputElement).checked; persist() }
+  $<HTMLSelectElement>('#fresh').onchange = ev => { state.settings.newPerDay = Number((ev.target as HTMLSelectElement).value); changed() }
+  $<HTMLInputElement>('#audio').onchange = ev => { state.settings.audio = (ev.target as HTMLInputElement).checked; changed() }
+  $<HTMLInputElement>('#slow').onchange = ev => { state.settings.slow = (ev.target as HTMLInputElement).checked; changed() }
   $('#fetch').onclick = async () => {
     const button = $<HTMLButtonElement>('#fetch'), note = $('#offline')
     button.disabled = true
@@ -163,7 +170,7 @@ function wireSettings(): void {
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
   }
   const file = $<HTMLInputElement>('#file')
-  $('#import').onclick = () => file.click()
+  if (!store.sync) $('#import').onclick = () => file.click()
   file.onchange = async () => {
     const chosen = file.files?.[0]
     file.value = ''
@@ -185,6 +192,23 @@ function wireSettings(): void {
 
 await refreshDecks()
 show()
+// Fresh data from the account appears at once, except where it would disturb: in a lesson, an import or a form.
+watch(changed => {
+  if (root.className === 'settings') wireStatus()
+  else if (changed && root.className === view) show()
+})
+void syncNow()
+addEventListener('online', () => void syncNow())
+// Another tab saved newer progress: use it instead of overwriting it.
+addEventListener('storage', ev => {
+  if (ev.key !== 'murmel' || root.className !== view) return
+  Object.assign(store, load())
+  void refreshDecks().then(() => { if (root.className === view) show() })
+})
 // Returning to the app on a new day should show the new day.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && root.className === 'home') show('home') })
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return
+  if (root.className === 'home') show('home')
+  void syncNow()
+})
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline mode unavailable:', err))

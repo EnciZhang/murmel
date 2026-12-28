@@ -3,8 +3,10 @@ import type { Card, FlipCard, Topic } from './content.ts'
 import { mediaUrl } from './decks.ts'
 import * as e from './engine.ts'
 import { ICONS } from './icons.ts'
+import { noteDone, noteReview } from './merge.ts'
 import { hush, play, prefetch, speak, unlock } from './speech.ts'
 import { keepStorage } from './store.ts'
+import { syncSoon } from './sync.ts'
 
 /** Starts today's session, or one topic or deck. Must be called from a tap, so sound is allowed. */
 export function start(leave: () => void, focus?: Topic): void {
@@ -91,13 +93,18 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
     if (advance) return
     if (!recorded.has(card.id)) {
       recorded.add(card.id)
-      e.record(state, card, grade, new Date())
+      const now = new Date(), fresh = !state.memory[card.id]
+      e.record(state, card, grade, now)
+      if (store.sync) noteReview(store.sync, state, card, grade, fresh, now)
       if (!ok) missed.push(card)
     }
     if (ok) solved.add(card.id)
     else queue.splice(Math.min(4, queue.length), 0, card)
-    if (!queue.length) e.finishSession(state, new Date())
-    persist()
+    if (!queue.length) {
+      e.finishSession(state, new Date())
+      if (store.sync) noteDone(store.sync, new Date())
+    }
+    persist(); syncSoon()
     if (card.kind === 'say' || card.kind === 'flip') return next()
 
     advance = next
