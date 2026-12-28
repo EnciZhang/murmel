@@ -59,7 +59,8 @@ export interface ToneCard extends Base { kind: 'tone'; de: string; pinyin: strin
 /** A sentence that is heard, not read. */
 export interface ListenCard extends Base { kind: 'listen'; de: string }
 /** A card from an imported deck: plain front and back, graded by the learner. */
-export interface FlipCard extends Base { kind: 'flip'; front: string; back: string; frontMedia: string[]; backMedia: string[] }
+/** A card of an own deck. With turn, front and back take turns as the question. */
+export interface FlipCard extends Base { kind: 'flip'; turn: boolean; front: string; back: string; frontMedia: string[]; backMedia: string[] }
 export type Card = TypeCard | PickCard | OrderCard | SayCard | WordCard | ToneCard | ListenCard | FlipCard
 
 const type = (id: string, topic: Topic, de: string, en: string, why: string, hint?: string): TypeCard =>

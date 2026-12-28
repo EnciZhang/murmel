@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { CARDS, COURSES, type Card, type Level } from './content.ts'
+import { parseDecks, toFlip, turns, type Deck } from './decks.ts'
 import * as e from './engine.ts'
 import { PINYIN, toneVariants, words } from './pinyin.ts'
 
@@ -184,6 +185,17 @@ test('the level survives saving, and older saves start at the upper level', () =
   assert.deepEqual(e.parseState(JSON.stringify(old)).settings.level, { it: 2, zh: 2 })
   old.settings.level = { it: 7, zh: 'x' }
   assert.deepEqual(e.parseState(JSON.stringify(old)).settings.level, { it: 2, zh: 2 })
+})
+
+test('photo cards take turns between the two languages, imported decks do not', () => {
+  const cards = [{ id: 'a-0', front: 'il viaggio', back: 'the trip', fm: [], bm: [] }], deck = { id: 'a', name: 'x', active: true, course: 'it' as const, cards }
+  const s = e.newState(), asked = (d: Deck) => e.reversed(s, toFlip(d)[0]), seen: boolean[] = []
+  for (let d = 0; d < 4; d++) { seen.push(asked({ ...deck, turn: true })); assert.equal(asked({ ...deck, turn: false }), false); e.record(s, toFlip(deck)[0], d === 2 ? e.AGAIN : e.GOOD, e.addDays(now, d * 30)) }
+  assert.deepEqual(seen, [false, true, false, true])
+  assert.equal(turns(deck), true, 'older photo decks')
+  assert.equal(turns({ ...deck, cards: [{ ...cards[0], bm: ['a.mp3'] }] }), false, 'older Anki decks')
+  assert.equal(turns({ ...deck, cards: [...cards, { ...cards[0], id: 'a-1', front: 'the trip', back: 'il viaggio' }] }), false, 'already in both directions')
+  assert.deepEqual(parseDecks([{ ...deck, turn: false }, { ...deck, turn: true }, deck]).map(d => d.turn), [false, true, undefined])
 })
 
 test('courses keep separate daily limits', () => {

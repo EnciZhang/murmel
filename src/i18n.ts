@@ -87,6 +87,7 @@ const de = {
   practise: 'Üben', mixIn: 'In die tägliche Lektion mischen', deleteDeck: (name: string) => `${name} löschen`,
   photo: 'Karten aus Fotos', photoTip: 'Bis zu 4 Fotos. Die KI von Anthropic liest sie, Murmel speichert sie nicht. Fotografiere keine privaten Dokumente.',
   photoReading: 'Fotos werden gelesen …', photoWait: 'Das kann eine Minute dauern. Lass die App so lange offen.',
+  photoTurns: 'Die Karten fragen abwechselnd in beide Richtungen: einmal die Fremdsprache, einmal Englisch.',
   photoCheck: 'Karten prüfen', photoCheckTip: 'Die KI kann sich irren. Korrigiere, was nicht stimmt, und entferne die Häkchen bei Karten, die du nicht brauchst.',
   photoKnown: 'Diese Karte hast du schon.', photoDiscard: 'Diese Karten verwerfen?',
   photoErrors: {
@@ -177,6 +178,7 @@ const en: Texts = {
   practise: 'Practise', mixIn: 'Mix into the daily lesson', deleteDeck: name => `Delete ${name}`,
   photo: 'Cards from photos', photoTip: 'Up to 4 photos. Anthropic’s AI reads them, Murmel does not store them. Do not photograph private documents.',
   photoReading: 'Reading photos …', photoWait: 'This can take a minute. Keep the app open.',
+  photoTurns: 'The cards take turns: one time you see the language you are learning, the next time English.',
   photoCheck: 'Check cards', photoCheckTip: 'The AI can make mistakes. Correct what is wrong and untick cards you do not need.',
   photoKnown: 'You already have this card.', photoDiscard: 'Discard these cards?',
   photoErrors: {
@@ -259,6 +261,7 @@ const it: Texts = {
   practise: 'Esercitati', mixIn: 'Aggiungi alla lezione quotidiana', deleteDeck: name => `Elimina ${name}`,
   photo: 'Carte dalle foto', photoTip: 'Fino a 4 foto. Le legge l’IA di Anthropic, Murmel non le salva. Non fotografare documenti privati.',
   photoReading: 'Lettura delle foto …', photoWait: 'Può richiedere un minuto. Tieni aperta l’app.',
+  photoTurns: 'Le carte si alternano: una volta vedi la lingua che studi, la volta dopo l’inglese.',
   photoCheck: 'Controlla le carte', photoCheckTip: 'L’IA può sbagliare. Correggi gli errori e togli la spunta alle carte che non ti servono.',
   photoKnown: 'Hai già questa carta.', photoDiscard: 'Eliminare queste carte?',
   photoErrors: {
@@ -341,6 +344,7 @@ const zh: Texts = {
   practise: '练习', mixIn: '加入每天的课', deleteDeck: name => `删除 ${name}`,
   photo: '用照片制作卡片', photoTip: '最多 4 张照片。照片由 Anthropic 的人工智能读取，Murmel 不会保存。请不要拍摄私人文件。',
   photoReading: '正在读取照片……', photoWait: '可能需要一分钟。请不要关闭应用。',
+  photoTurns: '卡片会轮流提问：一次看所学的语言，下一次看英语。',
   photoCheck: '检查卡片', photoCheckTip: '人工智能可能会出错。请改正错误，并取消勾选不需要的卡片。',
   photoKnown: '你已经有这张卡片了。', photoDiscard: '要放弃这些卡片吗？',
   photoErrors: {

@@ -72,7 +72,7 @@ function check(title: string, cards: { front: string; back: string }[], show: ()
         <input value="${esc(c.front)}" maxlength="300" aria-label="${x.front} ${i + 1}" ${lang === 'zh' ? 'lang="zh-CN"' : `lang="${lang}"`} autocapitalize="off" autocomplete="off">
         <input value="${esc(c.back)}" maxlength="300" aria-label="${x.backSide} ${i + 1}" lang="en" autocapitalize="off" autocomplete="off">${old ? `<small>${x.photoKnown}</small>` : ''}</div></li>`
     }).join('')}</ul></section>
-    <label class="switch both"><input type="checkbox" id="both"><i></i>${x.both}</label>
+    <p class="tip">${x.photoTurns}</p>
     <p id="message" role="status"></p>
     <div class="actions"><button id="save" class="primary"></button></div></main>`
   scrollTo(0, 0)
@@ -80,8 +80,7 @@ function check(title: string, cards: { front: string; back: string }[], show: ()
   const drafts = () => $$('.drafts li').flatMap(li => {
     const [use, front, back] = li.querySelectorAll('input'), f = front.value.trim(), b = back.value.trim()
     if (!use.checked || !f || !b) return []
-    const a = { front: { text: f, media: [] }, back: { text: b, media: [] } }
-    return $<HTMLInputElement>('#both').checked ? [a, { front: a.back, back: a.front }] : [a]
+    return [{ front: { text: f, media: [] }, back: { text: b, media: [] } }]
   })
   const paint = () => {
     const n = drafts().length, save = $<HTMLButtonElement>('#save')
@@ -93,7 +92,7 @@ function check(title: string, cards: { front: string; back: string }[], show: ()
     $<HTMLButtonElement>('#save').disabled = true
     tell(x.saving)
     try {
-      const deck = await createDeck($<HTMLInputElement>('#name').value.trim() || x.myCards, drafts(), () => undefined, lang)
+      const deck = await createDeck($<HTMLInputElement>('#name').value.trim() || x.myCards, drafts(), () => undefined, lang, true)
       touched(`deck:${deck.id}`)
       persist(); await refreshDecks(); show(); syncSoon()
       tell(x.imported(deck.cards.length))

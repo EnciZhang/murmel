@@ -74,6 +74,10 @@ const WINDOW = 20
 /** The level a course was started at. */
 const startLevel = (s: State, c: Card): Level => { const l = langOf(c.topic); return l === 'de' ? 0 : s.settings.level[l] }
 
+/** Words and cards from photos take turns: first the language being learned, next time English. */
+export const reversed = (s: State, c: Card): boolean =>
+  (c.kind === 'word' || (c.kind === 'flip' && c.turn)) && (s.memory[c.id]?.reps ?? 0) % 2 === 1
+
 /** What the daily lesson may use: nothing from below the chosen level, not even as a review. */
 export const offered = (s: State, cards: Card[]): Card[] => cards.filter(c => (c.level ?? 0) >= startLevel(s, c))
 

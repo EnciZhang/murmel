@@ -183,6 +183,7 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
   }
 
   const draw = (c: Card) => {
+    const turned = e.reversed(state, c)
     const task = $('#task'), lang = langOf(c.topic)
     const pool = COURSES.find(k => k.id === lang)!.cards
     if (c.kind === 'word') {
@@ -201,7 +202,7 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
         return
       }
       const others = e.decoys(c, pool, 3)
-      if (memory && memory.reps % 2) {
+      if (turned) {
         task.textContent = x.howToSay(lang)
         stage.innerHTML = `<p class="sentence">${esc(c.en)}</p>`
         return choose(c.de, others.map(o => e.fullSentence(o)), s => show(s, lang))
@@ -234,7 +235,8 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
     }
     if (c.kind === 'say' || c.kind === 'flip') {
       task.textContent = c.kind === 'say' ? x.sayIt(lang) : topicName(c.topic)
-      const front = c.kind === 'say' ? c.en : c.front
+      const front = c.kind === 'say' ? c.en : turned ? c.back : c.front
+      const answer = c.kind === 'say' ? '' : turned ? c.front : c.back
       const size = front.length > 140 ? 'long' : ''
       stage.innerHTML = `<div class="flip"><p class="sentence ${size}">${esc(front)}</p></div><button id="reveal" class="primary">${x.reveal}</button>`
       if (c.kind === 'flip' && c.frontMedia.length) void attach(c, c.frontMedia)
@@ -246,7 +248,7 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
           pinyin(true)
           void say(c)
         } else {
-          stage.insertAdjacentHTML('beforeend', `<div class="flip back"><p class="sentence ${c.back.length > 140 ? 'long' : ''}">${esc(c.back)}</p></div>`)
+          stage.insertAdjacentHTML('beforeend', `<div class="flip back"><p class="sentence ${answer.length > 140 ? 'long' : ''}">${esc(answer)}</p></div>`)
           if (c.backMedia.length) void attach(c, c.backMedia)
         }
         grades()

@@ -1,7 +1,7 @@
 // Keeps this device and the account in step. The app always works from the copy on the device.
 import { persist, store } from './app.ts'
 import { changes, CloudError, signIn, signOut, upload } from './cloud.ts'
-import { loadDecks, parseDecks, removeDeck, saveDeck, type Deck } from './decks.ts'
+import { loadDecks, parseDecks, removeDeck, saveDeck, turns, type Deck } from './decks.ts'
 import { newState } from './engine.ts'
 import * as m from './merge.ts'
 
@@ -89,7 +89,7 @@ async function exchange(): Promise<boolean> {
 /** A deck without its pictures and sounds, which stay on the device. */
 function pack(id: string): object | null {
   const d = store.decks.find(d => d.id === id)
-  return d ? { name: d.name, active: d.active, course: d.course ?? 'de', cards: d.cards.map(c => ({ id: c.id, front: c.front, back: c.back })) } : null
+  return d ? { name: d.name, active: d.active, course: d.course ?? 'de', turn: turns(d), cards: d.cards.map(c => ({ id: c.id, front: c.front, back: c.back })) } : null
 }
 
 async function take(y: m.Sync, d: Doc): Promise<void> {
