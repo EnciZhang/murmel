@@ -1,6 +1,7 @@
 // Pure learning logic: no DOM and no storage, so it can be tested directly.
 import { createEmptyCard, fsrs, type Card as Memory, type Grade } from 'ts-fsrs'
 import type { Card, Lang, Topic } from './content.ts'
+import type { UiLang } from './i18n.ts'
 import { pinyinOf, plainPinyin } from './pinyin.ts'
 
 export type StoredMemory = Omit<Memory, 'due' | 'last_review'> & { due: string; last_review?: string }
@@ -10,7 +11,7 @@ export interface State {
   memory: Record<string, StoredMemory>
   days: Record<string, Day>
   topics: Partial<Record<Topic, { n: number; ok: number }>>
-  settings: { newPerDay: number; audio: boolean; slow: boolean; course: Lang; pinyin: boolean; imported: { count: number; through: string } | null }
+  settings: { newPerDay: number; audio: boolean; slow: boolean; course: Lang; pinyin: boolean; ui: UiLang | 'course'; imported: { count: number; through: string } | null }
 }
 
 export const SESSION_SIZE = 15
@@ -23,7 +24,7 @@ const scheduler = fsrs({ enable_fuzz: true, enable_short_term: false, maximum_in
 
 export const newState = (): State => ({
   v: 1, memory: {}, days: {}, topics: {},
-  settings: { newPerDay: 15, audio: true, slow: false, course: 'de', pinyin: true, imported: null },
+  settings: { newPerDay: 15, audio: true, slow: false, course: 'de', pinyin: true, ui: 'course', imported: null },
 })
 
 // ---------- dates (local calendar days)
@@ -254,12 +255,13 @@ export function parseState(json: string): State {
     if (isObj(t)) s.topics[k as Topic] = { n: int(t.n), ok: int(t.ok) }
   }
   if (isObj(raw.settings)) {
-    const { newPerDay, audio, slow, course, pinyin, imported } = raw.settings
+    const { newPerDay, audio, slow, course, pinyin, ui, imported } = raw.settings
     s.settings.newPerDay = int(newPerDay, 50)
     s.settings.audio = audio !== false
     s.settings.slow = slow === true
     s.settings.course = course === 'it' || course === 'zh' ? course : 'de'
     s.settings.pinyin = pinyin !== false
+    s.settings.ui = ui === 'de' || ui === 'en' || ui === 'it' || ui === 'zh' ? ui : 'course'
     if (isObj(imported) && isDay(imported.through)) s.settings.imported = { count: int(imported.count, 20000), through: imported.through }
   }
   return s

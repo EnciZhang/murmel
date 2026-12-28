@@ -2,6 +2,7 @@
 // Loaded only when needed. Nothing is uploaded: files are read on the device.
 import { decompress as unzstd } from 'fzstd'
 import { unzipSync } from 'fflate'
+import type { ImportProblem } from './i18n.ts'
 import type { Database, SqlJsStatic } from 'sql.js'
 
 export interface NoteGroup { name: string; fields: string[]; notes: string[][]; cloze: boolean }
@@ -9,7 +10,10 @@ export interface Parsed { name: string; groups: NoteGroup[]; media: (name: strin
 export interface Side { text: string; media: string[] }
 export interface DraftCard { front: Side; back: Side }
 
-export class ImportError extends Error {}
+export class ImportError extends Error {
+  problem: ImportProblem
+  constructor(problem: ImportProblem) { super(problem); this.problem = problem }
+}
 const MAX_CARDS = 20_000
 
 // ---------- fields: Anki stores HTML, the app shows plain text plus media
@@ -91,10 +95,10 @@ export function parseText(raw: string, name: string): Parsed {
   endRow()
   const width = Math.max(0, ...rows.map(r => r.length))
   const notes = rows.filter(r => r.length > 1)
-  if (width < 2 || !notes.length) throw new ImportError('Ich brauche zwei Spalten: Vorderseite und Rückseite, getrennt durch Tab, Strichpunkt oder Komma.')
+  if (width < 2 || !notes.length) throw new ImportError('columns')
   return {
     name, media: () => undefined,
-    groups: [{ name: 'Tabelle', cloze: false, notes, fields: Array.from({ length: width }, (_, i) => `Spalte ${i + 1}`) }],
+    groups: [{ name: '', cloze: false, notes, fields: Array.from({ length: width }, (_, i) => String(i + 1)) }],
   }
 }
 
@@ -151,14 +155,14 @@ export async function parseAnki(file: Uint8Array, name: string, sql: () => Promi
   let zip: Record<string, Uint8Array>
   try {
     zip = unzipSync(file, { filter: f => /^(collection\.anki(2|21|21b)|media)$/.test(f.name) })
-  } catch { throw new ImportError('Diese Datei lässt sich nicht öffnen. Ist es ein Anki-Export (.apkg)?') }
+  } catch { throw new ImportError('zip') }
   // Newer exports also contain a dummy collection.anki2, so the newest format wins.
   const data = zip['collection.anki21b'] ?? zip['collection.anki21'] ?? zip['collection.anki2']
-  if (!data) throw new ImportError('In dieser Datei ist kein Anki-Stapel.')
+  if (!data) throw new ImportError('noDeck')
   const db = new (await sql()).Database(open(data))
   let groups: NoteGroup[]
   try { groups = groupsFrom(db) } finally { db.close() }
-  if (!groups.length) throw new ImportError('Dieser Stapel enthält keine Karten.')
+  if (!groups.length) throw new ImportError('empty')
 
   const index = new Map<string, string>()
   if (zip.media?.length) {

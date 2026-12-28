@@ -1,12 +1,12 @@
 // Chinese A1-A2, simplified characters. Units are learned in this order. Format:
-//   # key | title                    starts a unit (the key must never change)
+//   # key | title in German | in English | in the course's language   starts a unit (the key must never change)
 //   = 茶 chá | tea                   a word with its pinyin: introduced first, then asked, also for its tones
 //   > rule, and 01 T/P/O/S/L lines   as in italian.ts, but with a space between words
 // A sentence only appears once all its words were learned, and may only use words from its own or earlier
 // units (a test checks this). Pinyin follows textbook spelling (yíxià, bú shì). Numbers and words must never change once published.
 
 export const CHINESE = `
-# hallo | Begrüssen & Vorstellen
+# hallo | Begrüssen & Vorstellen | Greetings & introductions | 问候与介绍
 = 你好 nǐ hǎo | hello
 = 我 wǒ | I, me
 = 你 nǐ | you
@@ -39,7 +39,7 @@ export const CHINESE = `
 08 L | 对不起！ 没关系。 | Sorry! No problem.
 09 L | 谢谢！ 不客气。 | Thank you! You're welcome.
 
-# zahlen | Zahlen & Preise
+# zahlen | Zahlen & Preise | Numbers & prices | 数字与价格
 = 一 yī | one
 = 二 èr | two (counting)
 = 两 liǎng | two (of something)
@@ -69,7 +69,7 @@ export const CHINESE = `
 07 L | 六 十 九。 | Sixty-nine.
 08 P | 那 {是} 什么？ | What is that? | 个; 很; 叫
 
-# familie | Familie & Menschen
+# familie | Familie & Menschen | Family & people | 家庭与人
 = 有 yǒu | to have
 = 没有 méiyǒu | not to have
 = 的 de | (shows possession)
@@ -104,7 +104,7 @@ export const CHINESE = `
 09 L | 他们 是 我 爸爸 和 妈妈。 | They are my dad and mum.
 10 L | 我们 有 一 个 儿子。 | We have a son.
 
-# land | Länder & Sprachen
+# land | Länder & Sprachen | Countries & languages | 国家与语言
 = 中国 Zhōngguó | China
 = 瑞士 Ruìshì | Switzerland
 = 德国 Déguó | Germany
@@ -139,7 +139,7 @@ export const CHINESE = `
 11 L | 我 朋友 住 在 德国。 | My friend lives in Germany.
 12 T | 我 住 在 {瑞士}。 | I live in Switzerland. | Switzerland
 
-# essen | Essen & Trinken
+# essen | Essen & Trinken | Eating & drinking | 吃与喝
 = 吃 chī | to eat
 = 喝 hē | to drink
 = 想 xiǎng | would like to, to think
@@ -175,7 +175,7 @@ export const CHINESE = `
 11 L | 他 喜欢 吃 水果。 | He likes eating fruit.
 12 T | 我 要 一 杯 {水}。 | I'd like a glass of water. | water
 
-# zeit | Zeit & Tage
+# zeit | Zeit & Tage | Time & days | 时间与日期
 = 今天 jīntiān | today
 = 明天 míngtiān | tomorrow
 = 昨天 zuótiān | yesterday
@@ -209,7 +209,7 @@ export const CHINESE = `
 11 L | 我 今天 下午 在 家。 | I'm at home this afternoon.
 12 T | {今天} 是 我 的 生日。 | Today is my birthday. | today
 
-# alltag | Alltag & Verben
+# alltag | Alltag & Verben | Daily life & verbs | 日常生活与动词
 = 去 qù | to go
 = 来 lái | to come
 = 回 huí | to return
@@ -244,7 +244,7 @@ export const CHINESE = `
 12 L | 他 在 写 汉语。 | He's writing Chinese.
 13 T | 我 喜欢 看 {书}。 | I like reading books. | book
 
-# unterwegs | Unterwegs & Orte
+# unterwegs | Unterwegs & Orte | Getting around & places | 出行与地点
 = 怎么 zěnme | how
 = 走 zǒu | to walk, to leave
 = 坐 zuò | to sit, to go by (transport)
@@ -282,7 +282,7 @@ export const CHINESE = `
 11 L | 书 在 电视 后面。 | The book is behind the television.
 12 T | 我 坐 {火车}。 | I'm taking the train. | train
 
-# einkaufen | Einkaufen & Farben
+# einkaufen | Einkaufen & Farben | Shopping & colours | 购物与颜色
 = 买 mǎi | to buy
 = 卖 mài | to sell
 = 贵 guì | expensive
@@ -317,7 +317,7 @@ export const CHINESE = `
 11 L | 他们 卖 水果。 | They sell fruit.
 12 T | 这 个 很 {贵}。 | This is expensive. | expensive
 
-# wetter | Wetter & Gesundheit
+# wetter | Wetter & Gesundheit | Weather & health | 天气与健康
 = 天气 tiānqì | weather
 = 冷 lěng | cold
 = 热 rè | hot
@@ -350,7 +350,7 @@ export const CHINESE = `
 11 L | 你 吃 药 了 吗？ | Have you taken your medicine?
 12 L | 他 身体 很 好。 | He is in good health.
 
-# erlebt | Erlebtes: 了 und 过
+# erlebt | Erlebtes: 了 und 过 | Experiences: 了 and 过 | 经历：了和过
 = 过 guo | (have ever done)
 = 已经 yǐjīng | already
 = 还 hái | still, also
@@ -383,7 +383,7 @@ export const CHINESE = `
 11 L | 我 不 知道。 | I don't know.
 12 L | 以前 我 住 在 德国。 | I used to live in Germany.
 
-# vergleich | Vergleiche & Gründe
+# vergleich | Vergleiche & Gründe | Comparisons & reasons | 比较与原因
 = 比 bǐ | than (comparison)
 = 更 gèng | even more
 = 最 zuì | most
@@ -418,7 +418,7 @@ export const CHINESE = `
 11 L | 我 觉得 汉语 不 容易。 | I think Chinese isn't easy.
 12 L | 这 本 书 非常 有意思。 | This book is extremely interesting.
 
-# arbeit | Arbeit & Lernen
+# arbeit | Arbeit & Lernen | Work & learning | 工作与学习
 = 公司 gōngsī | company
 = 上班 shàngbān | to go to work
 = 下班 xiàbān | to finish work
@@ -453,7 +453,7 @@ export const CHINESE = `
 12 L | 我 的 手机 在 公司。 | My phone is at the office.
 13 L | 考试 几 点 开始？ | What time does the exam start?
 
-# plaene | Pläne & Reisen
+# plaene | Pläne & Reisen | Plans & travel | 计划与旅行
 = 打算 dǎsuàn | to plan
 = 希望 xīwàng | to hope
 = 如果 rúguǒ | if

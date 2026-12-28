@@ -1,4 +1,4 @@
-import { $, $$, activeCards, cardsOf, course, esc, persist, plural, root, show, store, topicName } from './app.ts'
+import { $, $$, activeCards, cardsOf, esc, persist, root, show, store, t, topicName } from './app.ts'
 import { COURSES, langOf, type Card, type FlipCard, type Topic } from './content.ts'
 import { mediaUrl } from './decks.ts'
 import * as e from './engine.ts'
@@ -21,24 +21,24 @@ export function start(leave: () => void, focus?: Topic): void {
 }
 
 function session(queue: Card[], leave: () => void, again: () => void): void {
-  const { state } = store
+  const { state } = store, x = t()
   const sound = state.settings.audio
   const total = queue.length
   const recorded = new Set<string>(), solved = new Set<string>(), introduced = new Set<string>()
   const missed: Card[] = []
   let urls: string[] = []
   let card: Card, began = 0, step = 0
-  /** What Enter or "Weiter" does now. Null while an answer is expected. */
+  /** What Enter or the button to go on does now. Null while an answer is expected. */
   let advance: (() => void) | null = null
 
   if (sound) void prefetch(queue)
 
   root.className = 'lesson'
   root.innerHTML = `
-    <header><button id="quit" class="round" aria-label="Lektion beenden">${ICONS.close}</button>
-      <div class="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="${total}"><i></i></div></header>
+    <header><button id="quit" class="round" aria-label="${x.quit}">${ICONS.close}</button>
+      <div class="bar" role="progressbar" aria-label="${x.progress}" aria-valuemin="0" aria-valuemax="${total}"><i></i></div></header>
     <main><p id="task"></p><div id="stage"></div>
-      <form id="answer" hidden><input id="typed" aria-label="Antwort" placeholder="Antwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="primary" disabled>Prüfen</button></form>
+      <form id="answer" hidden><input id="typed" aria-label="${x.answer}" placeholder="${x.answer}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="primary" disabled>${x.check}</button></form>
       <div id="feedback" aria-live="polite"></div></main>`
   const stage = $('#stage'), feedback = $('#feedback'), form = $<HTMLFormElement>('#answer'), typed = $<HTMLInputElement>('#typed')
   const check = form.querySelector('button')!
@@ -79,7 +79,7 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
     root.classList.toggle('typing', c.kind === 'type')
     form.hidden = c.kind !== 'type'
     // The input is never recreated, so the phone keyboard stays open between typing cards.
-    if (c.kind === 'type') { typed.value = ''; typed.placeholder = langOf(c.topic) === 'zh' ? 'Zeichen oder Pinyin' : 'Antwort'; check.disabled = true; form.classList.remove('done'); typed.focus({ preventScroll: true }) } else typed.blur()
+    if (c.kind === 'type') { typed.value = ''; typed.placeholder = langOf(c.topic) === 'zh' ? x.answerZh : x.answer; check.disabled = true; form.classList.remove('done'); typed.focus({ preventScroll: true }) } else typed.blur()
     pinyin(state.settings.pinyin && c.kind !== 'tone')
     draw(c)
     began = performance.now()
@@ -122,11 +122,11 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
     line.hidden = false
     stage.querySelector('#text')?.remove()
     feedback.innerHTML = `<div class="note ${ok ? 'ok' : 'no'}">
-      <p class="verdict">${ok ? ICONS.check : ''}<span>${ok ? 'Richtig' : `Nicht ganz${given ? `: <s>${esc(given)}</s>` : ''}`}</span>
-        ${sound ? `<button id="replay" class="round" aria-label="Nochmal anhören">${ICONS.sound}</button>` : ''}</p>
+      <p class="verdict">${ok ? ICONS.check : ''}<span>${ok ? x.right : `${x.notQuite}${given ? `: <s>${esc(given)}</s>` : ''}`}</span>
+        ${sound ? `<button id="replay" class="round" aria-label="${x.hearAgain}">${ICONS.sound}</button>` : ''}</p>
       ${!ok && !stage.querySelector('.english') ? `<p>${esc(card.en)}</p>` : ''}
       ${!ok && card.why ? `<p>${esc(card.why)}</p>` : ''}
-      <button id="next" class="primary">Weiter</button></div>`
+      <button id="next" class="primary">${x.next}</button></div>`
     $('#next').onclick = next
     if (sound) $('#replay').onclick = () => { step++; void say(answered) } // replaying also stops the automatic advance
     const heard = say(card)
@@ -149,12 +149,12 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
   }
   const listenButton = (c: Card, size = '') => {
     if (!sound) return
-    stage.insertAdjacentHTML('beforeend', `<button id="hear" class="hear ${size}" aria-label="Nochmal anhören">${ICONS.sound}</button>`)
+    stage.insertAdjacentHTML('beforeend', `<button id="hear" class="hear ${size}" aria-label="${x.hearAgain}">${ICONS.sound}</button>`)
     $('#hear').onclick = () => { void say(c) }
   }
 
   const grades = () => {
-    stage.insertAdjacentHTML('beforeend', '<div class="choices grades"><button>Nochmal</button><button>Gut</button><button>Leicht</button></div>')
+    stage.insertAdjacentHTML('beforeend', `<div class="choices grades"><button>${x.again}</button><button>${x.good}</button><button>${x.easy}</button></div>`)
     const value = [e.AGAIN, e.GOOD, e.EASY] as const
     $$<HTMLButtonElement>('.grades button').forEach((b, i) => { b.onclick = () => settle(i > 0, '', value[i]) })
   }
@@ -174,7 +174,7 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
       if (m.image) box.insertAdjacentHTML('beforeend', `<img src="${m.url}" alt="">`)
       else {
         const b = document.createElement('button')
-        b.className = 'round'; b.ariaLabel = 'Anhören'; b.innerHTML = ICONS.sound
+        b.className = 'round'; b.ariaLabel = x.hear; b.innerHTML = ICONS.sound
         b.onclick = () => { play(m.url).catch(() => { b.disabled = true }) }
         box.append(b); sounds.push(m.url)
       }
@@ -184,17 +184,17 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
 
   const draw = (c: Card) => {
     const task = $('#task'), lang = langOf(c.topic)
-    const pool = COURSES.find(x => x.id === lang)!.cards
+    const pool = COURSES.find(k => k.id === lang)!.cards
     if (c.kind === 'word') {
       const memory = state.memory[c.id]
       if (!memory && !introduced.has(c.id)) {
         // First meeting: show it, then ask a few cards later.
         introduced.add(c.id)
-        task.textContent = 'Neues Wort'
+        task.textContent = x.newWord
         pinyin(true)
         stage.innerHTML = `<p class="sentence new">${show(c.de, lang)}</p><p class="english">${esc(c.en)}</p>`
         listenButton(c)
-        stage.insertAdjacentHTML('beforeend', '<div class="actions"><button id="got" class="primary">Weiter</button></div>')
+        stage.insertAdjacentHTML('beforeend', `<div class="actions"><button id="got" class="primary">${x.next}</button></div>`)
         advance = () => { queue.splice(Math.min(3, queue.length), 0, c); next() }
         $('#got').onclick = advance
         void say(c)
@@ -202,18 +202,18 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
       }
       const others = e.decoys(c, pool, 3)
       if (memory && memory.reps % 2) {
-        task.textContent = `Wie heisst das auf ${course().id === lang ? course().name : COURSES.find(x => x.id === lang)!.name}?`
+        task.textContent = x.howToSay(lang)
         stage.innerHTML = `<p class="sentence">${esc(c.en)}</p>`
         return choose(c.de, others.map(o => e.fullSentence(o)), s => show(s, lang))
       }
-      task.textContent = 'Was bedeutet das?'
+      task.textContent = x.meaning
       stage.innerHTML = `<p class="sentence new">${show(c.de, lang)}</p>`
       choose(c.en, others.map(o => o.en))
       void say(c)
       return
     }
     if (c.kind === 'tone') {
-      task.textContent = 'Welche Töne hat das Wort?'
+      task.textContent = x.whichTones
       stage.innerHTML = `<p class="sentence new">${show(c.de, lang)}</p><p class="english">${esc(c.en)}</p>`
       listenButton(c)
       choose(c.pinyin, e.shuffle(toneVariants(c.pinyin)).slice(0, 3))
@@ -221,11 +221,11 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
       return
     }
     if (c.kind === 'listen') {
-      task.textContent = sound ? 'Was hörst du?' : 'Was bedeutet das?'
+      task.textContent = sound ? x.whatHeard : x.meaning
       stage.innerHTML = `<p class="sentence" ${sound ? 'hidden' : ''}>${show(c.de, lang)}</p>`
       listenButton(c, 'big')
       if (sound) {
-        stage.insertAdjacentHTML('beforeend', '<button id="text" class="small">Text zeigen</button>')
+        stage.insertAdjacentHTML('beforeend', `<button id="text" class="small">${x.showText}</button>`)
         $('#text').onclick = () => { $('.sentence').hidden = false; $('#text').remove() }
       }
       choose(c.en, e.decoys(c, pool, 2).map(o => o.en))
@@ -233,10 +233,10 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
       return
     }
     if (c.kind === 'say' || c.kind === 'flip') {
-      task.textContent = c.kind === 'say' ? `Sag es auf ${COURSES.find(x => x.id === lang)!.name}` : topicName(c.topic)
+      task.textContent = c.kind === 'say' ? x.sayIt(lang) : topicName(c.topic)
       const front = c.kind === 'say' ? c.en : c.front
       const size = front.length > 140 ? 'long' : ''
-      stage.innerHTML = `<div class="flip"><p class="sentence ${size}">${esc(front)}</p></div><button id="reveal" class="primary">Aufdecken</button>`
+      stage.innerHTML = `<div class="flip"><p class="sentence ${size}">${esc(front)}</p></div><button id="reveal" class="primary">${x.reveal}</button>`
       if (c.kind === 'flip' && c.frontMedia.length) void attach(c, c.frontMedia)
       const reveal = () => {
         advance = null
@@ -256,7 +256,7 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
       return
     }
     if (c.kind === 'order') {
-      task.textContent = 'Ordne die Wörter'
+      task.textContent = x.orderWords
       const mixed = e.shuffle(c.chunks.map((_, i) => i))
       if (mixed.every((x, i) => x === i)) mixed.reverse()
       const picked: number[] = []
@@ -269,7 +269,7 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
           if (at < 0) picked.push(i); else picked.splice(at, 1)
           paint()
           if (picked.length === c.chunks.length) {
-            const words = picked.map(x => c.chunks[x])
+            const words = picked.map(i => c.chunks[i])
             settle(e.checkOrder(words, c.chunks, c.alt), words.join(' '))
           }
         } })
@@ -292,10 +292,10 @@ function session(queue: Card[], leave: () => void, again: () => void): void {
     root.className = 'finish'
     root.innerHTML = `<main>
       <div class="ring" style="--p:${right / total}"><strong>${right}<small> / ${total}</small></strong></div>
-      <h1>${right === total ? 'Alles richtig' : 'Lektion geschafft'}</h1>
-      <p class="quiet">${right === total ? 'Diese Karten siehst du erst in einer Weile wieder.' : `${plural(missed.length, 'Karte kommt', 'Karten kommen')} morgen wieder.`} ${plural(count, 'Tag', 'Tage')} in Folge.</p>
-      ${missed.length ? `<h2>Zum Nachlesen</h2><ul class="list">${missed.map(c => `<li><b>${text(c)}</b><small>${esc(sub(c))}</small></li>`).join('')}</ul>` : ''}
-      <div class="actions"><button id="more" class="primary">Weiter üben</button><button id="home" class="plain">Fertig</button></div></main>`
+      <h1>${right === total ? x.allRight : x.lessonDone}</h1>
+      <p class="quiet">${right === total ? x.seeLater : x.tomorrow(missed.length)} ${x.daysRow(count)}</p>
+      ${missed.length ? `<h2>${x.readAgain}</h2><ul class="list">${missed.map(c => `<li><b>${text(c)}</b><small>${esc(sub(c))}</small></li>`).join('')}</ul>` : ''}
+      <div class="actions"><button id="more" class="primary">${x.practiseMore}</button><button id="home" class="plain">${x.finish}</button></div></main>`
     $('#more').onclick = again
     $('#home').onclick = leave
     scrollTo(0, 0)

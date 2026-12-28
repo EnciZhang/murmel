@@ -3,6 +3,7 @@ import * as life from './content/life.ts'
 import * as verbs from './content/verbs.ts'
 import { CHINESE } from './content/chinese.ts'
 import { ITALIAN } from './content/italian.ts'
+import type { UiLang } from './i18n.ts'
 import { PINYIN, toneVariants, words } from './pinyin.ts'
 
 // German B1/B2 content, Swiss spelling (ss, never ß).
@@ -218,14 +219,15 @@ function parse([topic, prefix, text]: [Topic, string, string]): Card[] {
 
 export const CARDS: Card[] = [...FIRST, ...BANK.flatMap(parse)]
 
+export type Title = Partial<Record<UiLang, string>>
 /** A beginner course: units in order, each with its words first and then sentences. */
-function course(lang: 'it' | 'zh', source: string): { cards: Card[]; topics: Record<string, string> } {
-  const topics: Record<string, string> = {}
+function course(lang: 'it' | 'zh', source: string): { cards: Card[]; topics: Record<string, Title> } {
+  const topics: Record<string, Title> = {}
   const cards = source.trim().split(/^# /m).filter(Boolean).flatMap((unit): Card[] => {
     const [head, ...lines] = unit.trim().split('\n')
-    const [key, title] = head.split(' | ')
+    const [key, de, en, own] = head.split(' | ')
     const topic = `${lang}.${key}` as Topic
-    topics[topic] = title
+    topics[topic] = { de, en, [lang]: own }
     const vocabulary: Card[] = [], tones: Card[] = []
     for (const line of lines) if (line.startsWith('= ')) {
       const [term, en] = line.slice(2).split(' | ')
@@ -252,9 +254,9 @@ function course(lang: 'it' | 'zh', source: string): { cards: Card[]; topics: Rec
 }
 const italian = course('it', ITALIAN), chinese = course('zh', CHINESE)
 
-export interface Course { id: Lang; badge: string; name: string; level: string; cards: Card[]; topics: Record<string, string> }
+export interface Course { id: Lang; badge: string; level: string; cards: Card[]; topics: Record<string, Title> }
 export const COURSES: Course[] = [
-  { id: 'de', badge: 'DE', name: 'Deutsch', level: 'B1/B2', cards: CARDS, topics: TOPICS },
-  { id: 'it', badge: 'IT', name: 'Italienisch', level: 'A1/A2', ...italian },
-  { id: 'zh', badge: '中', name: 'Chinesisch', level: 'A1/A2', ...chinese },
+  { id: 'de', badge: 'DE', level: 'B1/B2', cards: CARDS, topics: Object.fromEntries(Object.entries(TOPICS).map(([k, de]) => [k, { de }])) },
+  { id: 'it', badge: 'IT', level: 'A1/A2', ...italian },
+  { id: 'zh', badge: '中', level: 'A1/A2', ...chinese },
 ]

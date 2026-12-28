@@ -1,12 +1,12 @@
 // Italian A1-A2. Units are learned in this order. Format:
-//   # key | title                         starts a unit (the key must never change)
+//   # key | title in German | in English | in the course's language   starts a unit (the key must never change)
 //   = parola | meaning                    a word: introduced first, then asked
 //   > rule, and 01 T/P/O/S lines          as explained in grammar.ts
 //   01 L | sentence | English             listen and choose the meaning
 // Numbers and words must never change once published: progress is stored against them.
 
 export const ITALIAN = `
-# saluti | Begrüssen & Vorstellen
+# saluti | Begrüssen & Vorstellen | Greetings & introductions | Saluti e presentazioni
 = ciao | hi / bye
 = buongiorno | good morning
 = buonasera | good evening
@@ -33,7 +33,7 @@ export const ITALIAN = `
 11 L | Ciao, a domani! | Bye, see you tomorrow!
 12 T | {Di} dove sei? | Where are you from? | from | Asking for origin: di dove sei?
 
-# essere | sein & haben
+# essere | sein & haben | To be & to have | Essere e avere
 = io | I
 = tu | you (one person)
 = lui | he
@@ -64,7 +64,7 @@ export const ITALIAN = `
 13 L | Non siamo italiani, siamo svizzeri. | We're not Italian, we're Swiss.
 14 L | Ho trentadue anni. | I'm thirty-two years old.
 
-# articoli | Artikel & Nomen
+# articoli | Artikel & Nomen | Articles & nouns | Articoli e nomi
 = il libro | the book
 = la porta | the door
 = l'acqua | the water
@@ -97,7 +97,7 @@ export const ITALIAN = `
 14 T | Le stanze sono {grandi}. | The rooms are big. | grande
 15 O | È / una macchina / nuova. | It's a new car. | | Most adjectives come after the noun.
 
-# bar | Im Café & Restaurant
+# bar | Im Café & Restaurant | Café & restaurant | Al bar e al ristorante
 = il caffè | the coffee
 = il pane | the bread
 = il vino | the wine
@@ -129,7 +129,7 @@ export const ITALIAN = `
 14 L | Il pane è finito. | There's no more bread.
 15 P | Un caffè {senza} zucchero. | A coffee without sugar. | con; per; da
 
-# famiglia | Familie & Menschen
+# famiglia | Familie & Menschen | Family & people | Famiglia e persone
 = la madre | the mother
 = il padre | the father
 = il fratello | the brother
@@ -157,7 +157,7 @@ export const ITALIAN = `
 12 L | Hai fratelli o sorelle? | Do you have any brothers or sisters?
 13 T | Chi {è} quella signora? | Who is that lady? | essere
 
-# verbi | Verben im Präsens
+# verbi | Verben im Präsens | Verbs in the present | Verbi al presente
 = parlare | to speak
 = mangiare | to eat
 = lavorare | to work
@@ -196,7 +196,7 @@ export const ITALIAN = `
 17 L | Oggi dobbiamo lavorare. | We have to work today.
 18 L | Vengono da Roma. | They come from Rome.
 
-# numeri | Zahlen, Zeit & Datum
+# numeri | Zahlen, Zeit & Datum | Numbers, time & dates | Numeri, ora e date
 = oggi | today
 = domani | tomorrow
 = ieri | yesterday
@@ -228,7 +228,7 @@ export const ITALIAN = `
 13 T | Quanto {costa}? | How much does it cost? | costare
 14 L | Costa quindici euro. | It costs fifteen euros.
 
-# casa | Zuhause
+# casa | Zuhause | At home | A casa
 = la cucina | the kitchen
 = il bagno | the bathroom
 = la camera | the bedroom
@@ -259,7 +259,7 @@ export const ITALIAN = `
 13 L | La finestra è aperta. | The window is open.
 14 P | Abitiamo {al} terzo piano. | We live on the third floor. | nel; sul; in
 
-# citta | In der Stadt
+# citta | In der Stadt | In town | In città
 = la stazione | the station
 = la strada | the street
 = la piazza | the square
@@ -290,7 +290,7 @@ export const ITALIAN = `
 14 L | La banca è di fronte alla chiesa. | The bank is opposite the church.
 15 L | Il treno è in ritardo. | The train is late.
 
-# routine | Tagesablauf
+# routine | Tagesablauf | Daily routine | La giornata
 = svegliarsi | to wake up
 = alzarsi | to get up
 = lavarsi | to wash (oneself)
@@ -319,7 +319,7 @@ export const ITALIAN = `
 12 L | A pranzo mangio spesso un'insalata. | I often eat a salad for lunch.
 13 T | {Faccio} colazione alle sette. | I have breakfast at seven. | fare
 
-# passato | Vergangenheit: passato prossimo
+# passato | Vergangenheit: passato prossimo | Past: passato prossimo | Passato prossimo
 = fatto | done / made
 = detto | said
 = visto | seen
@@ -353,7 +353,7 @@ export const ITALIAN = `
 15 L | Mi sono alzata alle cinque. | I got up at five.
 16 L | Non hanno detto niente. | They didn't say anything.
 
-# spesa | Einkaufen & Pronomen
+# spesa | Einkaufen & Pronomen | Shopping & pronouns | Acquisti e pronomi
 = la mela | the apple
 = il pomodoro | the tomato
 = il prezzo | the price
@@ -385,7 +385,7 @@ export const ITALIAN = `
 13 L | Mi dispiace, è troppo caro. | I'm sorry, it's too expensive.
 14 L | Il supermercato è chiuso la domenica. | The supermarket is closed on Sundays.
 
-# viaggio | Reisen & Vergleiche
+# viaggio | Reisen & Vergleiche | Travel & comparisons | Viaggi e confronti
 = la valigia | the suitcase
 = l'albergo | the hotel
 = il mare | the sea
@@ -417,7 +417,7 @@ export const ITALIAN = `
 13 L | Domani piove tutto il giorno. | It's going to rain all day tomorrow.
 14 L | Abbiamo prenotato per tre notti. | We've booked for three nights.
 
-# imperfetto | Früher: imperfetto
+# imperfetto | Früher: imperfetto | How it used to be: imperfetto | Imperfetto
 = da bambino | as a child
 = la scuola | the school
 = giocare | to play
@@ -446,7 +446,7 @@ export const ITALIAN = `
 12 L | Non avevamo la televisione. | We didn't have a television.
 13 L | A scuola ero sempre in ritardo. | I was always late at school.
 
-# futuro | Pläne & Futur
+# futuro | Pläne & Futur | Plans & future | Progetti e futuro
 = il progetto | the plan / the project
 = l'estate | the summer
 = l'inverno | the winter
@@ -479,7 +479,7 @@ export const ITALIAN = `
 14 L | Quest'inverno resteremo a casa. | We'll stay at home this winter.
 15 L | Sto lavorando, ti richiamo dopo. | I'm working, I'll call you back later.
 
-# salute | Gesundheit & Ratschläge
+# salute | Gesundheit & Ratschläge | Health & advice | Salute e consigli
 = la testa | the head
 = la pancia | the belly
 = la schiena | the back

@@ -15,6 +15,7 @@ Every push to `main` is tested, built and published to GitHub Pages.
 | `src/session.ts` | The lesson |
 | `src/importer.ts`, `src/decks.ts`, `src/deckview.ts` | Reading Anki packages and tables, storing decks, the deck screens |
 | `src/sync.ts`, `src/merge.ts`, `src/cloud.ts`, `src/account.ts` | Syncing, merge rules, requests to the account server, login screens |
+| `src/i18n.ts` | All interface texts in German, English, Italian and Chinese. The interface follows the course unless another language is chosen in the settings. |
 | `supabase/schema.sql` | Database tables and access rules. Paste into the Supabase SQL Editor after changing it; rerunning is safe. |
 | `src/scene.ts`, `src/marmot.ts` | Illustration and icon. Run `npm run icons` after changing the marmot's head. |
 | `tools/voice/` | Records the words and sentences |
