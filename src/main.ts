@@ -140,7 +140,7 @@ function settings(): string {
     <section class="panel rows">
       <label class="row switch"><span>Sätze vorlesen</span><input id="audio" type="checkbox" ${audio ? 'checked' : ''}><i></i></label>
       <label class="row switch"><span>Langsam sprechen</span><input id="slow" type="checkbox" ${slow ? 'checked' : ''}><i></i></label>
-      ${now.id === 'zh' ? '<div class="row"><span>Stimme<small>Chinesisch liest die Stimme deines Geräts vor</small></span></div>' : `<div class="row"><span>Für unterwegs<small id="offline">Alle Aufnahmen für ${now.name} laden, damit sie ohne Internet laufen</small></span><button id="fetch" class="small">Laden</button></div>`}
+      <div class="row"><span>Für unterwegs<small id="offline">Alle Aufnahmen für ${now.name} laden, damit sie ohne Internet laufen</small></span><button id="fetch" class="small">Laden</button></div>
     </section>
     <h2>Backup</h2>
     <section class="panel"><p class="tip">${store.sync ? 'Dein Fortschritt liegt auf diesem Gerät und in deinem Konto. Du kannst zusätzlich eine Kopie speichern.' : 'Dein Fortschritt liegt nur auf diesem Gerät. Exportiere ab und zu eine Kopie.'} Bilder und Töne aus eigenen Stapeln sind nicht dabei.</p>
@@ -166,7 +166,7 @@ function wireSettings(): void {
   $('#course').onclick = switchCourse
   const pinyin = root.querySelector<HTMLInputElement>('#pinyin')
   if (pinyin) pinyin.onchange = () => { state.settings.pinyin = pinyin.checked; changed() }
-  if (course().id !== 'zh') $('#fetch').onclick = async () => {
+  $('#fetch').onclick = async () => {
     const button = $<HTMLButtonElement>('#fetch'), note = $('#offline')
     button.disabled = true
     const failed = await prefetch(course().cards, (n, all) => { note.textContent = `${n} von ${all} geladen` })

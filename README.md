@@ -17,7 +17,7 @@ Every push to `main` is tested, built and published to GitHub Pages.
 | `src/sync.ts`, `src/merge.ts`, `src/cloud.ts`, `src/account.ts` | Syncing, merge rules, requests to the account server, login screens |
 | `supabase/schema.sql` | Database tables and access rules. Paste into the Supabase SQL Editor after changing it; rerunning is safe. |
 | `src/scene.ts`, `src/marmot.ts` | Illustration and icon. Run `npm run icons` after changing the marmot's head. |
-| `tools/voice/` | Records the German and Italian sentences. Chinese is read by the device's own voice. |
+| `tools/voice/` | Records the words and sentences |
 
 ## Recordings
 
@@ -26,8 +26,9 @@ After adding or changing sentences, record the new ones:
     cd tools/voice
     npm install
     sh download.sh        # once, about 400 MB
+    sh download-zh.sh     # once, about 340 MB
     node generate.mjs
 
-The voices are computer-generated with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (model: OpenRAIL-M licence). `helper.js` comes from the [Supertonic repository](https://github.com/supertone-inc/supertonic) (MIT licence), with an adjustable thread count.
+The Chinese voices are computer-generated with [Kokoro 82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache 2.0), the German and Italian ones with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (model: OpenRAIL-M licence). `helper.js` comes from the [Supertonic repository](https://github.com/supertone-inc/supertonic) (MIT licence), with an adjustable thread count.
 
-Next: quests, level test with a shareable page, decks from photos, Italian, Chinese, AI practice.
+Next: quests, level test with a shareable page, decks from photos, AI practice.

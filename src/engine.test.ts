@@ -119,7 +119,7 @@ test('audio names are unique per sentence', () => {
 })
 
 test('every built-in sentence has a recording', () => {
-  const missing = COURSES.filter(c => c.id !== 'zh').flatMap(c => c.cards.map(e.spoken).filter(s => !existsSync(`public/audio/${e.audioName(s, c.id)}.mp3`)))
+  const missing = COURSES.flatMap(c => c.cards.map(e.spoken).filter(s => !existsSync(`public/audio/${e.audioName(s, c.id)}.mp3`)))
   assert.deepEqual(missing, [], 'run node tools/voice/generate.mjs')
 })
 

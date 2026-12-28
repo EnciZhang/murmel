@@ -1,7 +1,7 @@
 import { langOf, type Card, type Lang } from './content.ts'
 import { audioName, spoken } from './engine.ts'
 
-// German and Italian sentences have recordings. Chinese, and anything missing, is read by the device's own voice.
+// Every course sentence has a recording. If one cannot be loaded, the device's own voice reads it.
 const player = new Audio()
 const synth = window.speechSynthesis as SpeechSynthesis | undefined
 let current = 0, unlocked = false, lastUrl = ''
@@ -43,7 +43,6 @@ async function recording(url: string): Promise<Blob> {
 
 /** The recordings are a touch fast for learners, so even the normal pace is eased slightly. */
 export async function speak(sentence: string, lang: Lang, slow = false): Promise<void> {
-  if (lang === 'zh') return device(sentence, lang, slow)
   const id = ++current
   try {
     const blob = await recording(urlOf(sentence, lang))
@@ -58,7 +57,7 @@ export async function speak(sentence: string, lang: Lang, slow = false): Promise
 
 /** Fetches recordings ahead of time. The service worker keeps them for offline use. */
 export async function prefetch(cards: Card[], progress?: (done: number, all: number) => void): Promise<number> {
-  const urls = [...new Set(cards.filter(c => c.kind !== 'flip' && langOf(c.topic) !== 'zh').map(c => urlOf(spoken(c), langOf(c.topic))))]
+  const urls = [...new Set(cards.filter(c => c.kind !== 'flip').map(c => urlOf(spoken(c), langOf(c.topic))))]
   let next = 0, done = 0, failed = 0
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (next < urls.length) {
